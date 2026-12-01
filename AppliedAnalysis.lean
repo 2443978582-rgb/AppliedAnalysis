@@ -11,3 +11,4 @@ import AppliedAnalysis.LaplaceMethod.Defs
 import AppliedAnalysis.LaplaceMethod.Basic
 import AppliedAnalysis.LaplaceMethod.Elementary
 import AppliedAnalysis.LaplaceMethod.Bound
+import AppliedAnalysis.LaplaceMethod.Applications
