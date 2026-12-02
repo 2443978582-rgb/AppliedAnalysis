@@ -14,7 +14,7 @@
 - 初等积分 `∫₀^R e^{-st} dt`、`∫₀^∞ tⁿ e^{-st} dt = n!/s^{n+1}`
 - Watson 引理一阶形式（端点奇性主导）
 - Laplace 方法首项渐近：内部极大点 / 边界极大点两种情形
-- 高斯积分渐近 `∫ e^{-λ t²} ~ √(π/λ)`
+- 高斯积分渐近 `∫₀^∞ e^{-λ t²} ~ √(π/λ) / 2`
 - Stirling 公式与其对数形式（作为推论）
 
 **不在范围**（不要顺手做）：
@@ -100,24 +100,28 @@ laplaceTrunc f s R = ∫₀^R e^{-s t} · f t dt        （截断，永远是正
 - `integral_pow_mul_exp`：`Tendsto (fun R => ∫ t in 0..R, t^n * e^{-st}) atTop (𝓝 (n! / s^{n+1}))`，`s > 0`。归纳法 + 分部积分，必须显式写出 `n → n+1` 的递推。
 
 ### A5 Watson 引理（一阶）
-- 前提：`(fun t => g t - a) =O[𝓝[>] 0] (fun t => t)`（只要求右极限附近）。
-- 结论：`(fun λ => ∫₀^∞ e^{-λt} g t) ~[atTop] (fun λ => a / λ)`；反常积分用 `Tendsto` 形式表达。
-- 必须给出**余项界**：`‖∫₀^∞ e^{-λt}(g t - a)‖ ≤ C / λ²`，再据此夹逼。
+- 前提：`a ≠ 0`；`g` 在 `Set.Ioi 0` 上可测；局部满足
+  `(fun t => g t - a) =O[𝓝[>] 0] (fun t => t)`。
+- 全局控制：存在 `K`，对所有 `t ≥ 0` 有 `‖g t - a‖ ≤ K * t`。
+- 结论：`(fun λ => ∫ t in Set.Ioi 0, e^{-(λt)} * g t) ~[atTop] (fun λ => a / λ)`。
+- 必须由全局误差界得到 `O(λ⁻²)` 余项，再与主项 `a / λ` 比较。
 
 ### A6 内部极大点
-- 前提：`deriv f s = 0`、`0 < iteratedDeriv 2 f s`、`0 < g s`，`g` 在 `s` 连续。
+- 前提：`ContDiff ℝ 2 f`；`s` 是 `[s-1,s+1]` 上唯一的严格全局最小点。
+- 另有 `deriv f s = 0`、`0 < iteratedDeriv 2 f s`、`0 < g s`，且 `g` 在积分区间上连续。
 - 结论：`∫_{s-1}^{s+1} g·e^{-λf} ~ g s · e^{-λ f s} · √(2π / (λ f''(s)))`。
-- 必须先用二次型界 `f(t) ≥ f(s) + c(t-s)²/2` 做夹逼，c 取 `f''(s)/2` 的局部下界；**禁止**直接引用未形式化的 Laplace 方法结论。
+- 证明需分离二次型邻域与具有正指数间隔的尾部，不得引用未形式化的 Laplace 方法结论。
 
 ### A7 边界极大点
-- 前提：`f` 在 `s` 右邻域严格递增，`0 < deriv f s`；积分区间为 `[s, s+1]`。
-- 结论：`~ g s · e^{-λ f s} / (λ · deriv f s)`。
+- 前提：`ContDiff ℝ 1 f`；`s` 是 `[s,s+1]` 上唯一的严格最小点。
+- 另有 `0 < deriv f s`、`0 < g s`，且 `g` 在积分区间上连续。
+- 结论：`∫_s^{s+1} g·e^{-λf} ~ g s · e^{-λ f s} / (λ · deriv f s)`。
 
 ### A8 高斯积分渐近
-- 结论：`Tendsto (fun λ => ∫ t in 0..1, Real.exp (-(λ * t ^ 2))) atTop (𝓝 0)` 不够；要求
-  `(fun λ => ∫ t in (0:ℝ)..∞, Real.exp (-(λ * t^2))) ~[atTop] (fun λ => Real.sqrt (Real.pi / λ))`，
-  反常积分同样用 `Tendsto` 表达。
-- 允许用 `GaussianIntegral` 的已知结果做换元，但换元必须逐步可查。
+- 结论：`(fun λ => ∫ t in Set.Ioi 0, e^{-(λt²)}) ~[atTop]
+  (fun λ => √(π/λ) / 2)`。
+- 使用 `integral_gaussian_Ioi` 的精确公式；注意半轴积分必须带因子 `1/2`。
+- 换元与极限过程必须逐步可查。
 
 ### A9 Stirling 公式
 - **先查 Mathlib**：若已有 `Nat.factorial ~ √(2πn)(n/e)ⁿ` 的等价形式，本项改为 corollary 引用并在 PR 说明。
