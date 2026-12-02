@@ -11,7 +11,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 noncomputable section
 
 open MeasureTheory
-
+open scoped Asymptotics Topology
 namespace AppliedAnalysis.Laplace
 
 /-! ## A1 定义与基本值 -/
@@ -58,23 +58,31 @@ theorem integral_pow_mul_exp (n : ℕ) {s : ℝ} (hs : 0 < s) :
 
 /-! ## A5 Watson 引理（一阶） -/
 
-theorem watson_first_order {g : ℝ → ℝ} {a : ℝ}
-    (hg : (fun t : ℝ => g t - a) =O[𝓝[>] (0 : ℝ)] (fun t : ℝ => t)) :
+theorem watson_first_order {g : ℝ → ℝ} {a K : ℝ}
+    (ha : a ≠ 0)
+    (hgmeas : AEStronglyMeasurable g (volume.restrict (Set.Ioi (0 : ℝ))))
+    (hg : (fun t : ℝ => g t - a) =O[𝓝[>] (0 : ℝ)] (fun t : ℝ => t))
+    (hglobal : ∀ t : ℝ, 0 ≤ t → ‖g t - a‖ ≤ K * t) :
     (fun lam : ℝ => ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * g t)
       ~[atTop] (fun lam : ℝ => a / lam) := by sorry
 
 /-! ## A6 / A7 Laplace 方法首项 -/
 
 theorem laplace_leading_interior {f g : ℝ → ℝ} {s : ℝ}
+    (hf : ContDiff ℝ 2 f)
+    (hmin : ∀ t ∈ Set.Icc (s - 1) (s + 1), t ≠ s → f s < f t)
     (hderiv : deriv f s = 0) (hf'' : 0 < iteratedDeriv 2 f s)
-    (hg : 0 < g s) (hgcont : ContinuousAt g s) :
+    (hg : 0 < g s) (hgcont : ContinuousOn g (Set.Icc (s - 1) (s + 1))) :
     (fun lam : ℝ => ∫ t in (s - 1)..(s + 1), g t * Real.exp (-(lam * f t)))
       ~[atTop] (fun lam : ℝ =>
         g s * Real.exp (-(lam * f s)) *
           Real.sqrt (2 * Real.pi / (lam * iteratedDeriv 2 f s))) := by sorry
 
 theorem laplace_leading_boundary {f g : ℝ → ℝ} {s : ℝ}
-    (hf' : 0 < deriv f s) (hg : 0 < g s) (hgcont : ContinuousAt g s) :
+    (hf : ContDiff ℝ 1 f)
+    (hmin : ∀ t ∈ Set.Ioc s (s + 1), f s < f t)
+    (hf' : 0 < deriv f s)
+    (hg : 0 < g s) (hgcont : ContinuousOn g (Set.Icc s (s + 1))) :
     (fun lam : ℝ => ∫ t in s..(s + 1), g t * Real.exp (-(lam * f t)))
       ~[atTop] (fun lam : ℝ => g s * Real.exp (-(lam * f s)) / (lam * deriv f s)) := by
   sorry
@@ -83,7 +91,7 @@ theorem laplace_leading_boundary {f g : ℝ → ℝ} {s : ℝ}
 
 theorem integral_exp_neg_mul_sq :
     (fun lam : ℝ => ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t ^ 2)))
-      ~[atTop] (fun lam : ℝ => Real.sqrt (Real.pi / lam)) := by sorry
+      ~[atTop] (fun lam : ℝ => Real.sqrt (Real.pi / lam) / 2) := by sorry
 
 /-! ## A9 / A10 应用 -/
 
