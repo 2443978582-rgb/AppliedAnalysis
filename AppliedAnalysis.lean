@@ -14,3 +14,4 @@ import AppliedAnalysis.LaplaceMethod.Bound
 import AppliedAnalysis.LaplaceMethod.Watson
 import AppliedAnalysis.LaplaceMethod.Method
 import AppliedAnalysis.LaplaceMethod.Applications
+import AppliedAnalysis.LaplaceMethod.Transform

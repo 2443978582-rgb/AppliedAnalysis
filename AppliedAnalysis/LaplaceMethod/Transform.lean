@@ -1,0 +1,75 @@
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import AppliedAnalysis.LaplaceMethod.Defs
+
+noncomputable section
+
+namespace AppliedAnalysis.Laplace
+
+open MeasureTheory Filter Set
+open scoped Topology
+
+/-- 若 `f` 一致有界，则截断 Laplace 变换随截断上界 `R → ∞` 收敛到无穷区间上的积分。 -/
+theorem laplaceTrunc_tendsto_integral {f : ℝ → ℝ} {s M : ℝ}
+    (hf : ∀ t, ‖f t‖ ≤ M) (hs : 0 < s) :
+    Tendsto (fun R : ℝ => laplaceTrunc f s R) atTop
+      (𝓝 (∫ t in Set.Ioi (0 : ℝ), Real.exp (-(s * t)) * f t)) := by
+  classical
+  by_cases hmeas : AEStronglyMeasurable (fun t : ℝ => Real.exp (-(s * t)) * f t)
+      (volume.restrict (Set.Ioi (0 : ℝ)))
+  · -- 可测情形：由一致界得到可积性，再用截断积分收敛定理
+    have hExpInt : IntegrableOn (fun t : ℝ => Real.exp (-(s * t))) (Set.Ioi (0 : ℝ)) := by
+      have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := 0) (b := s)
+        (by norm_num : (-1 : ℝ) < 0) one_pos hs
+      refine h.congr_fun (fun t _ => ?_) measurableSet_Ioi
+      simp only [Real.rpow_one, Real.rpow_zero, one_mul, neg_mul]
+    have hdom : IntegrableOn (fun t : ℝ => M * Real.exp (-(s * t))) (Set.Ioi (0 : ℝ)) :=
+      hExpInt.const_mul M
+    have hInt : IntegrableOn (fun t : ℝ => Real.exp (-(s * t)) * f t) (Set.Ioi (0 : ℝ)) := by
+      refine hdom.mono' hmeas ?_
+      filter_upwards [ae_restrict_mem measurableSet_Ioi] with t _
+      have hexp : 0 ≤ Real.exp (-(s * t)) := (Real.exp_pos _).le
+      rw [norm_mul, Real.norm_of_nonneg hexp]
+      calc Real.exp (-(s * t)) * ‖f t‖ ≤ Real.exp (-(s * t)) * M :=
+            mul_le_mul_of_nonneg_left (hf t) hexp
+        _ = M * Real.exp (-(s * t)) := by ring
+    have hlim := intervalIntegral_tendsto_integral_Ioi
+      (f := fun t : ℝ => Real.exp (-(s * t)) * f t) (a := 0) hInt tendsto_id
+    simpa [laplaceTrunc] using hlim
+  · -- 不可测情形：两侧积分按定义均为 0，截断积分最终恒为 0
+    have hunion : (⋃ n : ℕ, Set.Ioc (0 : ℝ) n) = Set.Ioi (0 : ℝ) := by
+      refine Set.eq_of_subset_of_subset (Set.iUnion_subset fun n => Set.Ioc_subset_Ioi_self) ?_
+      intro x hx
+      obtain ⟨n, hn⟩ := exists_nat_ge x
+      exact Set.mem_iUnion.mpr ⟨n, hx, hn⟩
+    have hex : ∃ n : ℕ, ¬ AEStronglyMeasurable (fun t : ℝ => Real.exp (-(s * t)) * f t)
+        (volume.restrict (Set.Ioc (0 : ℝ) n)) := by
+      by_contra hcon
+      push Not at hcon
+      refine hmeas ?_
+      have hcov := aestronglyMeasurable_iUnion_iff (f := fun t : ℝ => Real.exp (-(s * t)) * f t)
+        (μ := volume) (s := fun n : ℕ => Set.Ioc (0 : ℝ) n) |>.mpr hcon
+      simpa [hunion] using hcov
+    obtain ⟨n₀, hn₀⟩ := hex
+    have hRHS : (∫ t in Set.Ioi (0 : ℝ), Real.exp (-(s * t)) * f t) = 0 := by
+      refine MeasureTheory.integral_undef ?_
+      intro hInt
+      exact hmeas hInt.aestronglyMeasurable
+    rw [hRHS]
+    have hev : ∀ᶠ R : ℝ in atTop, laplaceTrunc f s R = 0 := by
+      filter_upwards [eventually_ge_atTop (max (n₀ : ℝ) 0)] with R hR
+      have hR0 : 0 ≤ R := le_trans (le_max_right _ _) hR
+      have hRn : (n₀ : ℝ) ≤ R := le_trans (le_max_left _ _) hR
+      have hnot : ¬ IntervalIntegrable (fun t : ℝ => Real.exp (-(s * t)) * f t) volume 0 R := by
+        intro hInt
+        have hIoc : IntegrableOn (fun t : ℝ => Real.exp (-(s * t)) * f t) (Set.Ioc (0 : ℝ) R) :=
+          (intervalIntegrable_iff_integrableOn_Ioc_of_le hR0).mp hInt
+        have hsub : Set.Ioc (0 : ℝ) n₀ ⊆ Set.Ioc (0 : ℝ) R :=
+          Set.Ioc_subset_Ioc_right hRn
+        exact hn₀ (hIoc.mono_set hsub).aestronglyMeasurable
+      simp only [laplaceTrunc]
+      exact intervalIntegral.integral_undef hnot
+    have hev' : (fun R : ℝ => laplaceTrunc f s R) =ᶠ[atTop] (fun _ => (0 : ℝ)) := hev
+    exact tendsto_const_nhds.congr' hev'.symm
+
+end AppliedAnalysis.Laplace
