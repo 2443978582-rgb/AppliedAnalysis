@@ -1,6 +1,6 @@
 # Laplace 方法与渐近展开
 
-- 状态：v1（**未实现**，`AppliedAnalysis/LaplaceMethod/` 目前不存在）
+- 状态：v2（A1–A10 已实现；B1–B4 规划中）
 - 维护：人类专属文件。AI 只读，不得修改本目录任何内容
 - 对应代码目录：`AppliedAnalysis/LaplaceMethod/`
 
@@ -16,6 +16,7 @@
 - Laplace 方法首项渐近：内部极大点 / 边界极大点两种情形
 - 高斯积分渐近 `∫₀^∞ e^{-λ t²} ~ √(π/λ) / 2`
 - Stirling 公式与其对数形式（作为推论）
+- Laplace 变换的收敛性与参数连续性、Watson 二阶、边界点相对误差阶
 
 **不在范围**（不要顺手做）：
 
@@ -75,6 +76,10 @@ laplaceTrunc f s R = ∫₀^R e^{-s t} · f t dt        （截断，永远是正
 | A8 | 高斯积分渐近 | `LaplaceMethod/Method.lean` | `integral_exp_neg_mul_sq` | L2 |
 | A9 | Stirling 公式 | `LaplaceMethod/Applications.lean` | `stirling_equivalent` | L3 |
 | A10 | 对数阶乘渐近 | `LaplaceMethod/Applications.lean` | `log_factorial_asymptotic` | L2 |
+| B1 | 反常 Laplace 变换收敛 | `LaplaceMethod/Transform.lean` | `laplaceTrunc_tendsto_integral` | L2 |
+| B2 | 参数连续性 | `LaplaceMethod/Transform.lean` | `laplaceTrunc_continuousOn` | L2 |
+| B3 | Watson 引理（二阶） | `LaplaceMethod/Watson.lean` | `watson_second_order` | L3 |
+| B4 | 边界点相对误差 | `LaplaceMethod/Method.lean` | `laplace_leading_boundary_remainder` | L4 |
 
 > 权威签名见 `Suggested.lean`；两者不一致时以 `Suggested.lean` 为准，并提 PR 修正本文件。
 
@@ -131,6 +136,24 @@ laplaceTrunc f s R = ∫₀^R e^{-s t} · f t dt        （截断，永远是正
 - 结论：`(fun n => Real.log n.factorial - (n * Real.log n - n)) =O[atTop] (fun n => Real.log n)`。
 - 必须由 A9 推出，不得独立证明（保证依赖链单向）。
 
+### B1 反常 Laplace 变换收敛
+- 前提：`‖f t‖ ≤ M`（对所有 t）、`s > 0`。
+- 结论：`Tendsto (fun R => laplaceTrunc f s R) atTop (𝓝 (∫ t in Ioi 0, e^{-st} f t))`。
+- 用 `intervalIntegral_tendsto_integral_Ioi`；被积函数由 `M·e^{-st}` 控制可积。
+
+### B2 参数连续性
+- `f` 连续、`R` 固定时，`s ↦ laplaceTrunc f s R` 在 `univ` 上连续。
+- 在 `s` 的紧区间上用控制收敛；不得引用 B1。
+
+### B3 Watson 引理（二阶）
+- 前提：`a ≠ 0`；`g` 在 `Ioi 0` 上可测；`g t - (a + b t) = O[𝓝[>] 0] (t²)`；全局 `‖g t - (a + b t)‖ ≤ K t²`。
+- 结论：`(fun λ => ∫_{Ioi 0} e^{-λt} g t) ~[atTop] (fun λ => a/λ + b/λ²)`。
+- 由全局 O(t²) 得余项 O(λ⁻³)，再与 `a/λ` 主项比较；`a ≠ 0` 保证两侧非零。
+
+### B4 边界点相对误差
+- 前提：`ContDiff ℝ 2 f`、`s` 为 `(s, s+1]` 上唯一严格极小、`0 < deriv f s`、`0 < g s`、`ContDiff ℝ 1 g`。
+- 结论：`(∫ g e^{-λf}) / (g s e^{-λ f s} / (λ·deriv f s)) - 1 = O[atTop] (1/λ)`。
+- 换元 `u = λ(t-s)`；`g` 的 Lipschitz 与 `f` 的二阶项各贡献 `O(1/λ)`。
 ---
 
 ## 6. 每个 PR 的硬性验收
