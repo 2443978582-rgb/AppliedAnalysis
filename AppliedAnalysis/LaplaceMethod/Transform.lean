@@ -72,4 +72,12 @@ theorem laplaceTrunc_tendsto_integral {f : ℝ → ℝ} {s M : ℝ}
     have hev' : (fun R : ℝ => laplaceTrunc f s R) =ᶠ[atTop] (fun _ => (0 : ℝ)) := hev
     exact tendsto_const_nhds.congr' hev'.symm
 
+/-- 对固定的截断上界 `R`，截断 Laplace 变换关于参数 `s` 连续。 -/
+theorem laplaceTrunc_continuousOn {f : ℝ → ℝ} (hf : Continuous f) (R : ℝ) :
+    ContinuousOn (fun s : ℝ => laplaceTrunc f s R) Set.univ := by
+  have hcont : Continuous (fun s : ℝ => ∫ t in (0 : ℝ)..R, Real.exp (-(s * t)) * f t) :=
+    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+      (f := fun s t : ℝ => Real.exp (-(s * t)) * f t) (μ := volume) (by fun_prop) 0 R
+  simpa only [laplaceTrunc] using hcont.continuousOn
+
 end AppliedAnalysis.Laplace
