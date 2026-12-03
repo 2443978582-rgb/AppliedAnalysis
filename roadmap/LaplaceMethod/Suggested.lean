@@ -103,4 +103,32 @@ theorem log_factorial_asymptotic :
     (fun n : ℕ => Real.log (n.factorial : ℝ) - (n * Real.log n - n))
       =O[atTop] (fun n : ℕ => Real.log n) := by sorry
 
+/-! ## B 组：扩展 -/
+
+theorem laplaceTrunc_tendsto_integral {f : ℝ → ℝ} {s M : ℝ}
+    (hf : ∀ t, ‖f t‖ ≤ M) (hs : 0 < s) :
+    Tendsto (fun R : ℝ => laplaceTrunc f s R) atTop
+      (𝓝 (∫ t in Set.Ioi (0 : ℝ), Real.exp (-(s * t)) * f t)) := by sorry
+
+theorem laplaceTrunc_continuousOn {f : ℝ → ℝ} (hf : Continuous f) (R : ℝ) :
+    ContinuousOn (fun s : ℝ => laplaceTrunc f s R) Set.univ := by sorry
+
+theorem watson_second_order {g : ℝ → ℝ} {a b K : ℝ}
+    (ha : a ≠ 0)
+    (hgmeas : AEStronglyMeasurable g (volume.restrict (Set.Ioi (0 : ℝ))))
+    (hlocal : (fun t : ℝ => g t - (a + b * t)) =O[𝓝[>] (0 : ℝ)] (fun t : ℝ => t ^ 2))
+    (hglobal : ∀ t : ℝ, 0 ≤ t → ‖g t - (a + b * t)‖ ≤ K * t ^ 2) :
+    (fun lam : ℝ => ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * g t)
+      ~[atTop] (fun lam : ℝ => a / lam + b / lam ^ 2) := by sorry
+
+theorem laplace_leading_boundary_remainder {f g : ℝ → ℝ} {s : ℝ}
+    (hf : ContDiff ℝ 2 f)
+    (hmin : ∀ t ∈ Set.Ioc s (s + 1), f s < f t)
+    (hf' : 0 < deriv f s)
+    (hg : 0 < g s) (hg' : ContDiff ℝ 1 g) :
+    (fun lam : ℝ =>
+      (∫ t in s..(s + 1), g t * Real.exp (-(lam * f t)))
+        / (g s * Real.exp (-(lam * f s)) / (lam * deriv f s)) - 1)
+      =O[atTop] (fun lam : ℝ => 1 / lam) := by sorry
+
 end AppliedAnalysis.Laplace
