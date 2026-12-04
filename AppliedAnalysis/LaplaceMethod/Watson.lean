@@ -199,4 +199,279 @@ theorem watson_first_order {g : ℝ → ℝ} {a K : ℝ}
     hsub_big.trans_isLittleO hsmall
   exact hsub
 
+/-- Watson 引理（二阶）：若 `g → a + b t`（`a ≠ 0`）且偏差被 `K * t ^ 2` 全局控制，
+则 `∫₀^∞ e^{-λt} g(t) dt ~ a / λ + b / λ ^ 2`。 -/
+theorem watson_second_order {g : ℝ → ℝ} {a b K : ℝ}
+    (ha : a ≠ 0)
+    (hgmeas : AEStronglyMeasurable g (volume.restrict (Set.Ioi (0 : ℝ))))
+    (hlocal : (fun t : ℝ => g t - (a + b * t)) =O[𝓝[>] (0 : ℝ)] (fun t : ℝ => t ^ 2))
+    (hglobal : ∀ t : ℝ, 0 ≤ t → ‖g t - (a + b * t)‖ ≤ K * t ^ 2) :
+    (fun lam : ℝ => ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * g t)
+      ~[atTop] (fun lam : ℝ => a / lam + b / lam ^ 2) := by
+  classical
+  -- 规格同时给出局部 Landau 形式 `hlocal` 与更强的全局二次界 `hglobal`；
+  -- 证明只用后者，显式引用 `hlocal` 以保持签名完整。
+  have _ : (fun t : ℝ => g t - (a + b * t)) =O[𝓝[>] (0 : ℝ)] (fun t : ℝ => t ^ 2) := hlocal
+  set K' : ℝ := max K 0 with hK'
+  have hK'0 : 0 ≤ K' := le_max_right K 0
+  have hKK' : K ≤ K' := le_max_left K 0
+  have hbound : ∀ t : ℝ, 0 ≤ t → ‖g t - (a + b * t)‖ ≤ K' * t ^ 2 := by
+    intro t ht
+    exact (hglobal t ht).trans (mul_le_mul_of_nonneg_right hKK' (sq_nonneg t))
+  have hab : Continuous fun t : ℝ => a + b * t := by fun_prop
+  have hga : AEStronglyMeasurable (fun t : ℝ => g t - (a + b * t))
+      (volume.restrict (Set.Ioi (0 : ℝ))) :=
+    hgmeas.sub hab.aestronglyMeasurable
+  -- 基本积分 `∫₀^∞ e^{-λt} = 1/λ`
+  have hbase : ∀ lam : ℝ, 0 < lam →
+      ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) = 1 / lam := by
+    intro lam hlam
+    have h := Real.integral_rpow_mul_exp_neg_mul_Ioi (a := 1) (r := lam) zero_lt_one hlam
+    rw [Real.Gamma_one, mul_one, Real.rpow_one] at h
+    simpa using h
+  -- 一阶矩 `∫₀^∞ t e^{-λt} = 1/λ²`
+  have htexp : ∀ lam : ℝ, 0 < lam →
+      ∫ t in Set.Ioi (0 : ℝ), t * Real.exp (-(lam * t)) = 1 / lam ^ 2 := by
+    intro lam hlam
+    have h := Real.integral_rpow_mul_exp_neg_mul_Ioi (a := 2) (r := lam) two_pos hlam
+    have hg2 : Real.Gamma 2 = 1 := by simp
+    rw [hg2, mul_one] at h
+    have hexp1 : ((2 : ℝ) - 1) = 1 := by norm_num
+    have htwo : ((1 : ℝ) / lam) ^ (2 : ℝ) = 1 / lam ^ 2 := by
+      rw [Real.rpow_two, div_pow, one_pow]
+    rw [hexp1, htwo] at h
+    simpa using h
+  -- 二阶矩 `∫₀^∞ t² e^{-λt} = 2/λ³`
+  have ht2exp : ∀ lam : ℝ, 0 < lam →
+      ∫ t in Set.Ioi (0 : ℝ), t ^ 2 * Real.exp (-(lam * t)) = 2 / lam ^ 3 := by
+    intro lam hlam
+    have h := Real.integral_rpow_mul_exp_neg_mul_Ioi (a := 3) (r := lam)
+      (by norm_num : (0 : ℝ) < 3) hlam
+    have hg3 : Real.Gamma 3 = 2 := by
+      rw [show (3 : ℝ) = ((2 : ℕ) + 1 : ℝ) by norm_num, Real.Gamma_nat_eq_factorial]
+      norm_num
+    have htwo : ((1 : ℝ) / lam) ^ (3 : ℝ) = 1 / lam ^ 3 := by
+      rw [show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, div_pow, one_pow]
+    have hexp1 : ((3 : ℝ) - 1) = 2 := by norm_num
+    rw [hg3, htwo, hexp1] at h
+    have hrhs : 1 / lam ^ 3 * 2 = 2 / lam ^ 3 := by ring
+    rw [hrhs] at h
+    simpa [Real.rpow_natCast] using h
+  -- 支配函数可积
+  have hdom : ∀ lam : ℝ, 0 < lam →
+      IntegrableOn (fun t : ℝ => t * Real.exp (-(lam * t))) (Set.Ioi (0 : ℝ)) := by
+    intro lam hlam
+    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := 1) (b := lam)
+      (by norm_num : (-1 : ℝ) < 1) one_pos hlam
+    simpa only [Real.rpow_one, neg_mul] using h
+  have hExpInt : ∀ lam : ℝ, 0 < lam →
+      IntegrableOn (fun t : ℝ => Real.exp (-(lam * t))) (Set.Ioi (0 : ℝ)) := by
+    intro lam hlam
+    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := 0) (b := lam)
+      (by norm_num : (-1 : ℝ) < 0) one_pos hlam
+    refine h.congr_fun (fun t _ => ?_) measurableSet_Ioi
+    simp only [Real.rpow_one, Real.rpow_zero, one_mul, neg_mul]
+  have hdom2 : ∀ lam : ℝ, 0 < lam →
+      IntegrableOn (fun t : ℝ => t ^ 2 * Real.exp (-(lam * t))) (Set.Ioi (0 : ℝ)) := by
+    intro lam hlam
+    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := 2) (b := lam)
+      (by norm_num : (-1 : ℝ) < 2) one_pos hlam
+    simpa only [Real.rpow_one, Real.rpow_two, neg_mul, pow_two] using h
+  -- 余项
+  set R : ℝ → ℝ :=
+    fun lam => ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * (g t - (a + b * t)) with hR
+  have hIntR : ∀ lam : ℝ, 0 < lam →
+      IntegrableOn (fun t : ℝ => Real.exp (-(lam * t)) * (g t - (a + b * t)))
+        (Set.Ioi (0 : ℝ)) := by
+    intro lam hlam
+    have hdom' : IntegrableOn (fun t : ℝ => K' * (t ^ 2 * Real.exp (-(lam * t))))
+        (Set.Ioi (0 : ℝ)) := (hdom2 lam hlam).const_mul K'
+    have hmeasR : AEStronglyMeasurable
+        (fun t : ℝ => Real.exp (-(lam * t)) * (g t - (a + b * t)))
+        (volume.restrict (Set.Ioi (0 : ℝ))) :=
+      ((Real.continuous_exp.comp
+        (by fun_prop : Continuous fun t : ℝ => -(lam * t))).aestronglyMeasurable).mul hga
+    refine hdom'.mono' hmeasR ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    have ht0 : 0 ≤ t := le_of_lt ht
+    have hexp : 0 ≤ Real.exp (-(lam * t)) := (Real.exp_pos _).le
+    rw [norm_mul, Real.norm_of_nonneg hexp]
+    calc Real.exp (-(lam * t)) * ‖g t - (a + b * t)‖
+        ≤ Real.exp (-(lam * t)) * (K' * t ^ 2) :=
+          mul_le_mul_of_nonneg_left (hbound t ht0) hexp
+      _ = K' * (t ^ 2 * Real.exp (-(lam * t))) := by ring
+  have hIntConst : ∀ lam : ℝ, 0 < lam →
+      IntegrableOn (fun t : ℝ => Real.exp (-(lam * t)) * a) (Set.Ioi (0 : ℝ)) := by
+    intro lam hlam
+    exact (hExpInt lam hlam).mul_const a
+  have hIntBt : ∀ lam : ℝ, 0 < lam →
+      IntegrableOn (fun t : ℝ => Real.exp (-(lam * t)) * (b * t)) (Set.Ioi (0 : ℝ)) := by
+    intro lam hlam
+    have h := (hdom lam hlam).const_mul b
+    refine h.congr ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t _
+    ring
+  have hIntA : ∀ lam : ℝ, 0 < lam →
+      IntegrableOn (fun t : ℝ => Real.exp (-(lam * t)) * (a + b * t)) (Set.Ioi (0 : ℝ)) := by
+    intro lam hlam
+    have h := (hIntConst lam hlam).add (hIntBt lam hlam)
+    refine h.congr ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t _
+    simp only [Pi.add_apply]
+    ring
+  have hIntG : ∀ lam : ℝ, 0 < lam →
+      IntegrableOn (fun t : ℝ => Real.exp (-(lam * t)) * g t) (Set.Ioi (0 : ℝ)) := by
+    intro lam hlam
+    have h := (hIntA lam hlam).add (hIntR lam hlam)
+    refine h.congr ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t _
+    simp only [Pi.add_apply]
+    ring
+  have hAval : ∀ lam : ℝ, 0 < lam →
+      ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * (a + b * t)
+        = a / lam + b / lam ^ 2 := by
+    intro lam hlam
+    have hbt : ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * (b * t)
+        = b * ∫ t in Set.Ioi (0 : ℝ), t * Real.exp (-(lam * t)) := by
+      rw [← integral_const_mul]
+      refine setIntegral_congr_fun measurableSet_Ioi (fun t _ => ?_)
+      ring
+    calc ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * (a + b * t)
+        = ∫ t in Set.Ioi (0 : ℝ),
+            (Real.exp (-(lam * t)) * a + Real.exp (-(lam * t)) * (b * t)) := by
+          refine setIntegral_congr_fun measurableSet_Ioi (fun t _ => ?_)
+          ring
+      _ = (∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * a)
+            + (∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * (b * t)) := by
+          rw [integral_add (hIntConst lam hlam) (hIntBt lam hlam)]
+      _ = a * (∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)))
+            + b * (∫ t in Set.Ioi (0 : ℝ), t * Real.exp (-(lam * t))) := by
+          rw [integral_mul_const, hbt]
+          ring
+      _ = a * (1 / lam) + b * (1 / lam ^ 2) := by rw [hbase lam hlam, htexp lam hlam]
+      _ = a / lam + b / lam ^ 2 := by ring
+  -- 余项的二阶矩界
+  have hRbound : ∀ lam : ℝ, 0 < lam → ‖R lam‖ ≤ K' * (2 / lam ^ 3) := by
+    intro lam hlam
+    have hIntnorm : IntegrableOn
+        (fun t : ℝ => ‖Real.exp (-(lam * t)) * (g t - (a + b * t))‖) (Set.Ioi (0 : ℝ)) :=
+      (hIntR lam hlam).norm
+    have hdom' : IntegrableOn (fun t : ℝ => K' * (t ^ 2 * Real.exp (-(lam * t))))
+        (Set.Ioi (0 : ℝ)) := (hdom2 lam hlam).const_mul K'
+    have hmono : ∫ t in Set.Ioi (0 : ℝ),
+          ‖Real.exp (-(lam * t)) * (g t - (a + b * t))‖
+        ≤ ∫ t in Set.Ioi (0 : ℝ), K' * (t ^ 2 * Real.exp (-(lam * t))) := by
+      refine integral_mono_ae hIntnorm hdom' ?_
+      filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+      have ht0 : 0 ≤ t := le_of_lt ht
+      have hexp : 0 ≤ Real.exp (-(lam * t)) := (Real.exp_pos _).le
+      rw [norm_mul, Real.norm_of_nonneg hexp]
+      calc Real.exp (-(lam * t)) * ‖g t - (a + b * t)‖
+          ≤ Real.exp (-(lam * t)) * (K' * t ^ 2) :=
+            mul_le_mul_of_nonneg_left (hbound t ht0) hexp
+        _ = K' * (t ^ 2 * Real.exp (-(lam * t))) := by ring
+    calc ‖R lam‖
+        = ‖∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * (g t - (a + b * t))‖ := rfl
+      _ ≤ ∫ t in Set.Ioi (0 : ℝ), ‖Real.exp (-(lam * t)) * (g t - (a + b * t))‖ :=
+          norm_integral_le_integral_norm _
+      _ ≤ ∫ t in Set.Ioi (0 : ℝ), K' * (t ^ 2 * Real.exp (-(lam * t))) := hmono
+      _ = K' * ∫ t in Set.Ioi (0 : ℝ), t ^ 2 * Real.exp (-(lam * t)) := by
+          rw [integral_const_mul]
+      _ = K' * (2 / lam ^ 3) := by rw [ht2exp lam hlam]
+  -- 余项 = O(1/λ³)
+  have hRbig : R =O[atTop] (fun lam : ℝ => (1 : ℝ) / lam ^ 3) := by
+    refine Asymptotics.IsBigO.of_bound (2 * K') ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with lam hlam
+    have hnorm : ‖(1 : ℝ) / lam ^ 3‖ = 1 / lam ^ 3 := by
+      rw [Real.norm_eq_abs, abs_of_pos (by positivity)]
+    rw [hnorm]
+    calc ‖R lam‖ ≤ K' * (2 / lam ^ 3) := hRbound lam hlam
+      _ = 2 * K' * (1 / lam ^ 3) := by ring
+  -- `1/λ³ = o(a/λ + b/λ²)`
+  have hsmall : (fun lam : ℝ => (1 : ℝ) / lam ^ 3) =o[atTop]
+      (fun lam : ℝ => a / lam + b / lam ^ 2) := by
+    refine (Asymptotics.isLittleO_iff_tendsto' ?_).mpr ?_
+    · -- 分母最终非零
+      filter_upwards [eventually_gt_atTop (|b / a| + 1)] with x hx hzero
+      have hx0 : x ≠ 0 := by linarith [abs_nonneg (b / a)]
+      have hmul : a * x + b = 0 := by
+        field_simp [hx0] at hzero
+        linarith
+      have hxeq : x = -b / a := by
+        field_simp [ha]
+        linarith
+      have hxpos : 0 < x := by linarith [abs_nonneg (b / a)]
+      have hxabs : x = |x| := (abs_of_pos hxpos).symm
+      have habs : |x| = |b / a| := by rw [hxeq, neg_div, abs_neg]
+      rw [hxabs, habs] at hx
+      exfalso
+      linarith
+    · -- 比值趋于 0
+      have h1 : Tendsto (fun lam : ℝ => (1 / a) * (lam⁻¹) ^ 2) atTop (𝓝 0) := by
+        have hinv : Tendsto (fun lam : ℝ => (lam⁻¹) ^ 2) atTop (𝓝 0) := by
+          simpa using (tendsto_inv_atTop_zero (𝕜 := ℝ)).pow 2
+        simpa using hinv.const_mul (1 / a)
+      have h2 : Tendsto (fun lam : ℝ => (1 + (b / a) * lam⁻¹)⁻¹) atTop (𝓝 (1 : ℝ)) := by
+        have hlin : Tendsto (fun lam : ℝ => 1 + (b / a) * lam⁻¹) atTop (𝓝 (1 : ℝ)) := by
+          have h : Tendsto (fun lam : ℝ => 1 + (b / a) * lam⁻¹) atTop
+              (𝓝 (1 + (b / a) * 0)) :=
+            tendsto_const_nhds.add
+              ((tendsto_inv_atTop_zero (𝕜 := ℝ)).const_mul (b / a))
+          simpa using h
+        simpa using hlin.inv₀ (by norm_num : (1 : ℝ) ≠ 0)
+      have hlim : Tendsto
+          (fun lam : ℝ => (1 / a) * (lam⁻¹) ^ 2 * (1 + (b / a) * lam⁻¹)⁻¹) atTop (𝓝 0) := by
+        have h := h1.mul h2
+        simpa using h
+      have heq : (fun lam : ℝ => (1 / a) * (lam⁻¹) ^ 2 * (1 + (b / a) * lam⁻¹)⁻¹)
+          =ᶠ[atTop] (fun lam : ℝ => (1 / lam ^ 3) / (a / lam + b / lam ^ 2)) := by
+        filter_upwards [eventually_gt_atTop (|b / a| + 1)] with lam hlam
+        have hlam0 : lam ≠ 0 := by linarith [abs_nonneg (b / a)]
+        have hne : a * lam + b ≠ 0 := by
+          intro hzero
+          have hxeq : lam = -b / a := by
+            field_simp [ha]
+            linarith
+          have hxpos : 0 < lam := by linarith [abs_nonneg (b / a)]
+          have hxabs : lam = |lam| := (abs_of_pos hxpos).symm
+          have habs : |lam| = |b / a| := by rw [hxeq, neg_div, abs_neg]
+          rw [hxabs, habs] at hlam
+          linarith
+        field_simp [hlam0, ha, hne]
+      exact Filter.Tendsto.congr' heq hlim
+  -- 组装
+  have hsub_big : (fun lam : ℝ =>
+        (∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * g t) - (a / lam + b / lam ^ 2))
+      =O[atTop] (fun lam : ℝ => (1 : ℝ) / lam ^ 3) := by
+    refine Asymptotics.IsBigO.of_bound (2 * K') ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with lam hlam
+    have hdecomp : (∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * g t)
+          - (a / lam + b / lam ^ 2) = R lam := by
+      have hRlam : R lam
+          = ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * (g t - (a + b * t)) := by
+        rw [hR]
+      rw [hRlam]
+      calc (∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * g t) - (a / lam + b / lam ^ 2)
+          = (∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * g t)
+              - (∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * (a + b * t)) := by
+            rw [hAval lam hlam]
+        _ = ∫ t in Set.Ioi (0 : ℝ),
+              (Real.exp (-(lam * t)) * g t
+                - Real.exp (-(lam * t)) * (a + b * t)) := by
+            rw [← integral_sub (hIntG lam hlam) (hIntA lam hlam)]
+        _ = ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * (g t - (a + b * t)) := by
+            refine setIntegral_congr_fun measurableSet_Ioi (fun t _ => ?_)
+            ring
+    rw [hdecomp]
+    have hnorm : ‖(1 : ℝ) / lam ^ 3‖ = 1 / lam ^ 3 := by
+      rw [Real.norm_eq_abs, abs_of_pos (by positivity)]
+    rw [hnorm]
+    calc ‖R lam‖ ≤ K' * (2 / lam ^ 3) := hRbound lam hlam
+      _ = 2 * K' * (1 / lam ^ 3) := by ring
+  have hsub : (fun lam : ℝ =>
+        (∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * g t) - (a / lam + b / lam ^ 2))
+      =o[atTop] (fun lam : ℝ => a / lam + b / lam ^ 2) :=
+    hsub_big.trans_isLittleO hsmall
+  exact hsub
+
 end AppliedAnalysis.Laplace
