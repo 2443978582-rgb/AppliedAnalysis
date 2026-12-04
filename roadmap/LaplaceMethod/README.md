@@ -1,6 +1,6 @@
 # Laplace 方法与渐近展开
 
-- 状态：v2（A1–A10 已实现；B1–B4 规划中）
+- 状态：v3（A1–A10、B1–B4 已实现）
 - 维护：人类专属文件。AI 只读，不得修改本目录任何内容
 - 对应代码目录：`AppliedAnalysis/LaplaceMethod/`
 
@@ -79,7 +79,7 @@ laplaceTrunc f s R = ∫₀^R e^{-s t} · f t dt        （截断，永远是正
 | B1 | 反常 Laplace 变换收敛 | `LaplaceMethod/Transform.lean` | `laplaceTrunc_tendsto_integral` | L2 |
 | B2 | 参数连续性 | `LaplaceMethod/Transform.lean` | `laplaceTrunc_continuousOn` | L2 |
 | B3 | Watson 引理（二阶） | `LaplaceMethod/Watson.lean` | `watson_second_order` | L3 |
-| B4 | 边界点相对误差 | `LaplaceMethod/Method.lean` | `laplace_leading_boundary_remainder` | L4 |
+| B4 | 边界点相对误差 | `LaplaceMethod/Remainder.lean` | `laplace_leading_boundary_remainder` | L4 |
 
 > 权威签名见 `Suggested.lean`；两者不一致时以 `Suggested.lean` 为准，并提 PR 修正本文件。
 
