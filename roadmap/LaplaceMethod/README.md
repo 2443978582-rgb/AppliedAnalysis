@@ -1,6 +1,6 @@
 # Laplace 方法与渐近展开
 
-- 状态：v3（A1–A10、B1–B4 已实现）
+- 状态：v3（A1–A10、B1–B4 已实现；B5 进行中）
 - 维护：人类专属文件。AI 只读，不得修改本目录任何内容
 - 对应代码目录：`AppliedAnalysis/LaplaceMethod/`
 
@@ -80,6 +80,7 @@ laplaceTrunc f s R = ∫₀^R e^{-s t} · f t dt        （截断，永远是正
 | B2 | 参数连续性 | `LaplaceMethod/Transform.lean` | `laplaceTrunc_continuousOn` | L2 |
 | B3 | Watson 引理（二阶） | `LaplaceMethod/Watson.lean` | `watson_second_order` | L3 |
 | B4 | 边界点相对误差 | `LaplaceMethod/Remainder.lean` | `laplace_leading_boundary_remainder` | L4 |
+| B5 | 边界点第二项渐近 | `LaplaceMethod/Remainder.lean` | `laplace_leading_boundary_second_order` | L5 |
 
 > 权威签名见 `Suggested.lean`；两者不一致时以 `Suggested.lean` 为准，并提 PR 修正本文件。
 
@@ -154,6 +155,11 @@ laplaceTrunc f s R = ∫₀^R e^{-s t} · f t dt        （截断，永远是正
 - 前提：`ContDiff ℝ 2 f`、`s` 为 `(s, s+1]` 上唯一严格极小、`0 < deriv f s`、`0 < g s`、`ContDiff ℝ 1 g`。
 - 结论：`(∫ g e^{-λf}) / (g s e^{-λ f s} / (λ·deriv f s)) - 1 = O[atTop] (1/λ)`。
 - 换元 `u = λ(t-s)`；`g` 的 Lipschitz 与 `f` 的二阶项各贡献 `O(1/λ)`。
+### B5 边界点第二项渐近
+- 前提：`ContDiff ℝ 3 f`、`s` 为 `(s, s+1]` 上唯一严格极小、`0 < deriv f s`、`0 < g s`、`ContDiff ℝ 2 g`。
+- 结论：`(∫ g e^{-λf}) / (e^{-λ f s} · (A/λ + B/λ²)) - 1 = O[atTop] (1/λ²)`，其中 `A = g s / deriv f s`，`B = (deriv g s * deriv f s - g s * iteratedDeriv 2 f s) / (deriv f s) ^ 3`。
+- 在 B4 分部积分基础上再迭代一次：`λ ∫ q' e^{-λf} = (q'/f')|_s e^{-λ f s} - (q'/f')|_{s+δ} e^{-λ f (s+δ)} + ∫ (q'/f')' e^{-λf}`，`q := g / deriv f`；尾部与剩余积分各贡献 `O(1/λ²)`。
+- 直接复用 `Remainder.lean` 已有的 `sq_mul_exp_neg_le`、`integral_exp_neg_mul_sub_le`、`boundary_ibp`，不要重写。
 ---
 
 ## 6. 每个 PR 的硬性验收
