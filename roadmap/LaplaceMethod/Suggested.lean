@@ -130,5 +130,20 @@ theorem laplace_leading_boundary_remainder {f g : ℝ → ℝ} {s : ℝ}
       (∫ t in s..(s + 1), g t * Real.exp (-(lam * f t)))
         / (g s * Real.exp (-(lam * f s)) / (lam * deriv f s)) - 1)
       =O[atTop] (fun lam : ℝ => 1 / lam) := by sorry
+/-! ## B5：边界点 Laplace 积分的第二项渐近 -/
+
+theorem laplace_leading_boundary_second_order {f g : ℝ → ℝ} {s : ℝ}
+    (hf : ContDiff ℝ 3 f)
+    (hmin : ∀ t ∈ Set.Ioc s (s + 1), f s < f t)
+    (hf' : 0 < deriv f s)
+    (hg : 0 < g s) (hg' : ContDiff ℝ 2 g) :
+    (fun lam : ℝ =>
+      (∫ t in s..(s + 1), g t * Real.exp (-(lam * f t)))
+        / (Real.exp (-(lam * f s)) *
+            (g s / deriv f s / lam +
+              (deriv g s * deriv f s - g s * iteratedDeriv 2 f s)
+                / (deriv f s) ^ 3 / lam ^ 2))
+        - 1)
+    =O[atTop] (fun lam : ℝ => 1 / lam ^ 2) := by sorry
 
 end AppliedAnalysis.Laplace
