@@ -18,7 +18,7 @@ open scoped Asymptotics Topology Interval
 /-! ## B4 边界点首项的相对误差 -/
 
 /-- 指数衰减二次型估计：`λ² e^{-aλ} ≤ 4/a²`（`a > 0`，`λ > 0`）。 -/
-private lemma sq_mul_exp_neg_le {a : ℝ} (ha : 0 < a) {lam : ℝ} (hlam : 0 < lam) :
+lemma sq_mul_exp_neg_le {a : ℝ} (ha : 0 < a) {lam : ℝ} (hlam : 0 < lam) :
     lam ^ 2 * Real.exp (-(a * lam)) ≤ 4 / a ^ 2 := by
   have h1 : a * lam / 2 + 1 ≤ Real.exp (a * lam / 2) := Real.add_one_le_exp _
   have h1pos : 0 ≤ a * lam / 2 + 1 := by positivity
@@ -46,7 +46,7 @@ private lemma sq_mul_exp_neg_le {a : ℝ} (ha : 0 < a) {lam : ℝ} (hlam : 0 < l
     _ = 4 / a ^ 2 := by ring
 
 /-- 指数积分估计：`∫_u^v e^{-k(t-u)} ≤ 1/k`（`k > 0`，`u ≤ v`）。 -/
-private lemma integral_exp_neg_mul_sub_le {k u v : ℝ} (hk : 0 < k) (_huv : u ≤ v) :
+lemma integral_exp_neg_mul_sub_le {k u v : ℝ} (hk : 0 < k) (_huv : u ≤ v) :
     (∫ t in u..v, Real.exp (-(k * (t - u)))) ≤ 1 / k := by
   have hderiv : ∀ x ∈ uIcc u v,
       HasDerivAt (fun t : ℝ => -(1 / k) * Real.exp (-(k * (t - u))))
@@ -83,7 +83,7 @@ private lemma integral_exp_neg_mul_sub_le {k u v : ℝ} (hk : 0 < k) (_huv : u �
 
 /-- 分部积分恒等式：`λ ∫_s^{s+δ} g e^{-λ f}
 = (g/f')_s e^{-λ f s} - (g/f')_{s+δ} e^{-λ f (s+δ)} + ∫_s^{s+δ} (g/f')' e^{-λ f}`。 -/
-private lemma boundary_ibp {f g : ℝ → ℝ} {s δ lam : ℝ}
+lemma boundary_ibp {f g : ℝ → ℝ} {s δ lam : ℝ}
     (hfd : Differentiable ℝ f) (hfd' : Differentiable ℝ (deriv f))
     (hgd : Differentiable ℝ g)
     (hf_cont : Continuous f) (hderiv_cont : Continuous (deriv f))
