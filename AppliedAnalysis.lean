@@ -16,3 +16,4 @@ import AppliedAnalysis.LaplaceMethod.Method
 import AppliedAnalysis.LaplaceMethod.Applications
 import AppliedAnalysis.LaplaceMethod.Transform
 import AppliedAnalysis.LaplaceMethod.Remainder
+import AppliedAnalysis.LaplaceMethod.SecondOrder
