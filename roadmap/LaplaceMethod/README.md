@@ -1,6 +1,6 @@
 # Laplace 方法与渐近展开
 
-- 状态：v3（A1–A10、B1–B4 已实现；B5 进行中）
+- 状态：v4（A1–A10、B1–B5 已实现）
 - 维护：人类专属文件。AI 只读，不得修改本目录任何内容
 - 对应代码目录：`AppliedAnalysis/LaplaceMethod/`
 
