@@ -13,10 +13,10 @@ namespace AppliedAnalysis.Laplace
 open MeasureTheory Filter Set
 open scoped Asymptotics Topology Interval
 
-/-! ## A8 高斯积分渐近 -/
+/-! ## A8 Gaussian integral asymptotics -/
 
-/-- 高斯积分渐近：`∫₀^∞ e^{-λ t²} ~ √(π/λ) / 2`。
-由 Mathlib 的半轴高斯积分精确公式 `integral_gaussian_Ioi` 直接得到。 -/
+/-- Gaussian integral asymptotics: `∫₀^∞ e^{-λ t²} ~ √(π/λ) / 2`.
+Obtained directly from Mathlib's exact half-line Gaussian integral formula `integral_gaussian_Ioi`. -/
 theorem integral_exp_neg_mul_sq :
     (fun lam : ℝ => ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t ^ 2)))
       ~[atTop] (fun lam : ℝ => Real.sqrt (Real.pi / lam) / 2) := by
@@ -26,7 +26,7 @@ theorem integral_exp_neg_mul_sq :
     simpa using integral_gaussian_Ioi lam
   rw [h]
 
-/-! ## A6 Laplace 方法内部极大点首项 -/
+/-! ## A6 Leading term of the Laplace method at an interior maximum -/
 
 private theorem uIoo_abs_sub_lt {s t x' : ℝ} (hne : s ≠ t) (hx : x' ∈ uIoo s t) :
     |x' - s| < |t - s| := by
@@ -377,9 +377,9 @@ private theorem sqrtK_limit {f g : ℝ → ℝ} {s : ℝ}
     exact (hsub lam hlam).symm
   simpa only [hc_def] using hK
 
-/-- **A6**：Laplace 方法的内部极大点首项。若 `f` 在 `s` 处取严格极小、
-`f'(s)=0`、`f''(s)>0`，且 `g` 在 `s` 附近连续、`g(s)>0`，则
-`∫_{s-1}^{s+1} g(t) e^{-λ f(t)} dt ~ g(s) e^{-λ f(s)} √(2π/(λ f''(s)))`。 -/
+/-- **A6**: Leading term of the Laplace method at an interior maximum. If `f` has a strict
+minimum at `s`, `f'(s)=0`, `f''(s)>0`, and `g` is continuous near `s` with `g(s)>0`, then
+`∫_{s-1}^{s+1} g(t) e^{-λ f(t)} dt ~ g(s) e^{-λ f(s)} √(2π/(λ f''(s)))`. -/
 theorem laplace_leading_interior {f g : ℝ → ℝ} {s : ℝ}
     (hf : ContDiff ℝ 2 f)
     (hmin : ∀ t ∈ Set.Icc (s - 1) (s + 1), t ≠ s → f s < f t)
@@ -425,7 +425,7 @@ theorem laplace_leading_interior {f g : ℝ → ℝ} {s : ℝ}
   rw [hsqrtdiv]
   field_simp
 
-/-! ## A7 Laplace 方法边界点首项 -/
+/-! ## A7 Leading term of the Laplace method at a boundary point -/
 
 private theorem deriv1_bound {f : ℝ → ℝ} {s : ℝ} (hf : ContDiff ℝ 1 f) :
     ∀ ε > 0, ∃ δ > 0, ∀ t, |t - s| < δ →
@@ -763,7 +763,7 @@ private theorem K_limit_boundary {f g : ℝ → ℝ} {s : ℝ}
     exact (hsub lam hlam).symm
   exact hK
 
-/-- **A7**：Laplace 方法的边界点首项。 -/
+/-- **A7**: Leading term of the Laplace method at a boundary point. -/
 theorem laplace_leading_boundary {f g : ℝ → ℝ} {s : ℝ}
     (hf : ContDiff ℝ 1 f)
     (hmin : ∀ t ∈ Set.Ioc s (s + 1), f s < f t)

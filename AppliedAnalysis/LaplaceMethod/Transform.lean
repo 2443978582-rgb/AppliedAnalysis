@@ -9,7 +9,7 @@ namespace AppliedAnalysis.Laplace
 open MeasureTheory Filter Set
 open scoped Topology
 
-/-- 若 `f` 一致有界，则截断 Laplace 变换随截断上界 `R → ∞` 收敛到无穷区间上的积分。 -/
+/-- If `f` is uniformly bounded, then the truncated Laplace transform converges to the integral over the infinite interval as the truncation upper bound `R → ∞`. -/
 theorem laplaceTrunc_tendsto_integral {f : ℝ → ℝ} {s M : ℝ}
     (hf : ∀ t, ‖f t‖ ≤ M) (hs : 0 < s) :
     Tendsto (fun R : ℝ => laplaceTrunc f s R) atTop
@@ -17,7 +17,7 @@ theorem laplaceTrunc_tendsto_integral {f : ℝ → ℝ} {s M : ℝ}
   classical
   by_cases hmeas : AEStronglyMeasurable (fun t : ℝ => Real.exp (-(s * t)) * f t)
       (volume.restrict (Set.Ioi (0 : ℝ)))
-  · -- 可测情形：由一致界得到可积性，再用截断积分收敛定理
+  · -- Measurable case: obtain integrability from the uniform bound, then apply the convergence theorem for truncated integrals
     have hExpInt : IntegrableOn (fun t : ℝ => Real.exp (-(s * t))) (Set.Ioi (0 : ℝ)) := by
       have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := 0) (b := s)
         (by norm_num : (-1 : ℝ) < 0) one_pos hs
@@ -36,7 +36,7 @@ theorem laplaceTrunc_tendsto_integral {f : ℝ → ℝ} {s M : ℝ}
     have hlim := intervalIntegral_tendsto_integral_Ioi
       (f := fun t : ℝ => Real.exp (-(s * t)) * f t) (a := 0) hInt tendsto_id
     simpa [laplaceTrunc] using hlim
-  · -- 不可测情形：两侧积分按定义均为 0，截断积分最终恒为 0
+  · -- Non-measurable case: both sides are 0 by definition, so the truncated integral is eventually identically 0
     have hunion : (⋃ n : ℕ, Set.Ioc (0 : ℝ) n) = Set.Ioi (0 : ℝ) := by
       refine Set.eq_of_subset_of_subset (Set.iUnion_subset fun n => Set.Ioc_subset_Ioi_self) ?_
       intro x hx
@@ -72,7 +72,7 @@ theorem laplaceTrunc_tendsto_integral {f : ℝ → ℝ} {s M : ℝ}
     have hev' : (fun R : ℝ => laplaceTrunc f s R) =ᶠ[atTop] (fun _ => (0 : ℝ)) := hev
     exact tendsto_const_nhds.congr' hev'.symm
 
-/-- 对固定的截断上界 `R`，截断 Laplace 变换关于参数 `s` 连续。 -/
+/-- For a fixed truncation upper bound `R`, the truncated Laplace transform is continuous in the parameter `s`. -/
 theorem laplaceTrunc_continuousOn {f : ℝ → ℝ} (hf : Continuous f) (R : ℝ) :
     ContinuousOn (fun s : ℝ => laplaceTrunc f s R) Set.univ := by
   have hcont : Continuous (fun s : ℝ => ∫ t in (0 : ℝ)..R, Real.exp (-(s * t)) * f t) :=

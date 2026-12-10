@@ -1,10 +1,12 @@
 /-
-  本文件是 roadmap 的目标签名（spec），**不属于 lake 构建目标**，不参与 CI。
+  This file holds the target signatures (spec) of the roadmap. It is **not part of the lake build target**
+  and does not participate in CI.
 
-  规则：
-  - 声明名与 `roadmap/LaplaceMethod/README.md` 的表格一致；
-  - `sorry` 是刻意的：这里只固定接口，不提供证明；
-  - 实现时把对应声明搬到 `AppliedAnalysis/LaplaceMethod/*.lean`，不要让本目录进入构建。
+  Rules:
+  - declaration names must match the table in `roadmap/LaplaceMethod/README.md`;
+  - `sorry` is intentional: this file only fixes the interface, it provides no proofs;
+  - during implementation, move the corresponding declarations into `AppliedAnalysis/LaplaceMethod/*.lean`,
+    and never let this directory enter the build.
 -/
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
@@ -14,9 +16,9 @@ open MeasureTheory
 open scoped Asymptotics Topology
 namespace AppliedAnalysis.Laplace
 
-/-! ## A1 定义与基本值 -/
+/-! ## A1 Definition and basic values -/
 
-/-- 截断 Laplace 变换：`∫₀ᴿ e^{-s t} f t dt`。 -/
+/-- Truncated Laplace transform: `∫₀ᴿ e^{-s t} f t dt`. -/
 noncomputable def laplaceTrunc (f : ℝ → ℝ) (s R : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..R, Real.exp (-(s * t)) * f t
 
@@ -25,7 +27,7 @@ theorem laplaceTrunc_zero (f : ℝ → ℝ) (s : ℝ) : laplaceTrunc f s 0 = 0 :
 theorem laplaceTrunc_one (s R : ℝ) :
     laplaceTrunc (fun _ => 1) s R = ∫ t in (0 : ℝ)..R, Real.exp (-(s * t)) := by sorry
 
-/-! ## A2 线性与单调 -/
+/-! ## A2 Linearity and monotonicity -/
 
 theorem laplaceTrunc_add {f g : ℝ → ℝ} {s R : ℝ}
     (hf : IntervalIntegrable (fun t => Real.exp (-(s * t)) * f t) volume 0 R)
@@ -41,13 +43,13 @@ theorem laplaceTrunc_mono {f g : ℝ → ℝ} {s R : ℝ}
     (hg : IntervalIntegrable (fun t => Real.exp (-(s * t)) * g t) volume 0 R) :
     laplaceTrunc f s R ≤ laplaceTrunc g s R := by sorry
 
-/-! ## A3 一致界 -/
+/-! ## A3 Uniform bound -/
 
 theorem norm_laplaceTrunc_le {f : ℝ → ℝ} {s R M : ℝ}
     (hf : ∀ t, ‖f t‖ ≤ M) (hs : 0 < s) (hR : 0 ≤ R) :
     ‖laplaceTrunc f s R‖ ≤ M * (1 - Real.exp (-(s * R))) / s := by sorry
 
-/-! ## A4 初等积分 -/
+/-! ## A4 Elementary integrals -/
 
 theorem integral_exp_neg_mul {s R : ℝ} (hs : s ≠ 0) :
     ∫ t in (0 : ℝ)..R, Real.exp (-(s * t)) = (1 - Real.exp (-(s * R))) / s := by sorry
@@ -56,7 +58,7 @@ theorem integral_pow_mul_exp (n : ℕ) {s : ℝ} (hs : 0 < s) :
     Tendsto (fun R : ℝ => ∫ t in (0 : ℝ)..R, t ^ n * Real.exp (-(s * t))) atTop
       (𝓝 ((n.factorial : ℝ) / s ^ (n + 1))) := by sorry
 
-/-! ## A5 Watson 引理（一阶） -/
+/-! ## A5 Watson's lemma (first order) -/
 
 theorem watson_first_order {g : ℝ → ℝ} {a K : ℝ}
     (ha : a ≠ 0)
@@ -66,7 +68,7 @@ theorem watson_first_order {g : ℝ → ℝ} {a K : ℝ}
     (fun lam : ℝ => ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * g t)
       ~[atTop] (fun lam : ℝ => a / lam) := by sorry
 
-/-! ## A6 / A7 Laplace 方法首项 -/
+/-! ## A6 / A7 Leading-order Laplace method -/
 
 theorem laplace_leading_interior {f g : ℝ → ℝ} {s : ℝ}
     (hf : ContDiff ℝ 2 f)
@@ -87,13 +89,13 @@ theorem laplace_leading_boundary {f g : ℝ → ℝ} {s : ℝ}
       ~[atTop] (fun lam : ℝ => g s * Real.exp (-(lam * f s)) / (lam * deriv f s)) := by
   sorry
 
-/-! ## A8 高斯积分渐近 -/
+/-! ## A8 Gaussian integral asymptotics -/
 
 theorem integral_exp_neg_mul_sq :
     (fun lam : ℝ => ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t ^ 2)))
       ~[atTop] (fun lam : ℝ => Real.sqrt (Real.pi / lam) / 2) := by sorry
 
-/-! ## A9 / A10 应用 -/
+/-! ## A9 / A10 Applications -/
 
 theorem stirling_equivalent :
     (fun n : ℕ => (n.factorial : ℝ)) ~[atTop]
@@ -103,7 +105,7 @@ theorem log_factorial_asymptotic :
     (fun n : ℕ => Real.log (n.factorial : ℝ) - (n * Real.log n - n))
       =O[atTop] (fun n : ℕ => Real.log n) := by sorry
 
-/-! ## B 组：扩展 -/
+/-! ## Group B: extensions -/
 
 theorem laplaceTrunc_tendsto_integral {f : ℝ → ℝ} {s M : ℝ}
     (hf : ∀ t, ‖f t‖ ≤ M) (hs : 0 < s) :
@@ -130,7 +132,7 @@ theorem laplace_leading_boundary_remainder {f g : ℝ → ℝ} {s : ℝ}
       (∫ t in s..(s + 1), g t * Real.exp (-(lam * f t)))
         / (g s * Real.exp (-(lam * f s)) / (lam * deriv f s)) - 1)
       =O[atTop] (fun lam : ℝ => 1 / lam) := by sorry
-/-! ## B5：边界点 Laplace 积分的第二项渐近 -/
+/-! ## B5: second-term asymptotics of the boundary-point Laplace integral -/
 
 theorem laplace_leading_boundary_second_order {f g : ℝ → ℝ} {s : ℝ}
     (hf : ContDiff ℝ 3 f)

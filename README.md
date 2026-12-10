@@ -1,67 +1,67 @@
 # AppliedAnalysis
 
-应用分析的形式化数学库 —— **Tau Ceti 式 AI 协作工作流的最小闭环**。
+A formalized mathematics library for applied analysis — **a minimal closed loop of the Tau Ceti-style AI collaboration workflow**.
 
-人类只写规格（roadmap）与评审规则（rubrics），AI 在明确边界内实现，Lean 内核负责最终正确性。
+Humans write only specifications (roadmap) and review rules (rubrics); AI implements within clearly defined boundaries; the Lean kernel is the final arbiter of correctness.
 
-## 当前状态
+## Current status
 
-| 项 | 状态 |
-|----|------|
-| 仓库骨架 | ✅ 可构建（依赖已解析，Mathlib v4.33.1） |
-| Roadmap | 1 条：`LaplaceMethod`（v1，未实现） |
-| 代码 | 0 行实现 |
-| 评审规则 | `rubrics/correctness.md`（v1） |
+| Item | Status |
+|------|--------|
+| Repository skeleton | ✅ Buildable (dependencies resolved, Mathlib v4.33.1) |
+| Roadmap | 1 entry: `LaplaceMethod` (v1, not implemented) |
+| Code | 0 lines implemented |
+| Review rules | `rubrics/correctness.md` (v1) |
 
-## 结构与边界
+## Structure and boundaries
 
 ```
 AppliedAnalysis/
-├── AppliedAnalysis.lean        # 库根文件（只加 import）
-├── AppliedAnalysis/            # ← AI 唯一可写的代码区
-│   └── LaplaceMethod/          #   按 roadmap 实现（当前不存在）
-├── roadmap/                    # ← 人类专属：规格，AI 只读
+├── AppliedAnalysis.lean        # Library root (imports only)
+├── AppliedAnalysis/            # ← the only area AI may write
+│   └── LaplaceMethod/          #   implemented per roadmap (currently absent)
+├── roadmap/                    # ← human-only: specifications, AI read-only
 │   └── LaplaceMethod/
-│       ├── README.md           #   定义、A1–A10 清单、验收细则
-│       └── Suggested.lean      #   目标签名（权威）
-├── rubrics/                    # ← 人类专属：评审判据
+│       ├── README.md           #   definitions, A1–A10 checklist, acceptance criteria
+│       └── Suggested.lean      #   target signatures (authoritative)
+├── rubrics/                    # ← human-only: review criteria
 │   ├── _common.md
 │   └── correctness.md
-├── scripts/                    # ← 人类专属：机械守卫
+├── scripts/                    # ← human-only: mechanical guards
 │   ├── source-guard.sh
 │   └── pr-size-guard.sh
-├── AGENTS.md                   # AI 行为契约
-└── .github/                    # CI 与 PR 模板
+├── AGENTS.md                   # AI behaviour contract
+└── .github/                    # CI and PR template
 ```
 
-## 快速开始
+## Quick start
 
 ```bash
-# 1. Lean 工具链（lean-toolchain: v4.33.1；Mathlib 同步 pin v4.33.1）
+# 1. Lean toolchain (lean-toolchain: v4.33.1; Mathlib pinned to v4.33.1)
 curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y
 
-# 2. 依赖与缓存（首次约数 GB，必须做）
+# 2. Dependencies and cache (several GB on first run, mandatory)
 lake exe cache get
 
-# 3. 构建
+# 3. Build
 lake build --iofail
 
-# 4. 机械守卫
+# 4. Mechanical guards
 bash scripts/source-guard.sh
 ```
 
-> `lake exe cache get` 是唯一"不做就完全跑不起来"的一步。
+> `lake exe cache get` is the one step that "cannot be skipped, or nothing runs at all".
 >
-> 若构建报 `failed to read file '.../*.olean'`：这是本机可用内存不足（导入 Mathlib 需数 GB 常驻内存），关掉其他程序后重试，与仓库配置无关。
+> If the build reports `failed to read file '.../*.olean'`: this is insufficient available memory on the local machine (importing Mathlib needs several GB resident). Close other programs and retry; it is unrelated to the repository configuration.
 
-## 工作流
+## Workflow
 
-1. **人类**：在 `roadmap/LaplaceMethod/README.md` 增删交付项，并在 `Suggested.lean` 写死签名。
-2. **AI**：按 `AGENTS.md` 在 `AppliedAnalysis/LaplaceMethod/` 实现，只做一项，自检三条命令。
-3. **评审**：用 `rubrics/correctness.md` 对抗式审查（默认 BLOCK，直到找出问题）。
+1. **Human**: add or remove deliverables in `roadmap/LaplaceMethod/README.md` and pin the signatures in `Suggested.lean`.
+2. **AI**: implement per `AGENTS.md` in `AppliedAnalysis/LaplaceMethod/`, one item at a time, and self-check with the three commands.
+3. **Review**: use `rubrics/correctness.md` for adversarial review (BLOCK by default, until a problem is found).
 
-## Roadmap 索引
+## Roadmap index
 
-| 领域 | 状态 | 交付数 |
-|------|------|--------|
-| [Laplace 方法与渐近展开](roadmap/LaplaceMethod/README.md) | 未实现 | 10（A1–A10） |
+| Area | Status | Deliverables |
+|------|--------|--------------|
+| [Laplace method and asymptotic expansions](roadmap/LaplaceMethod/README.md) | Not implemented | 10 (A1–A10) |

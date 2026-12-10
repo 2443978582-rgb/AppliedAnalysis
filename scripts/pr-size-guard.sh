@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PR 规模与越界守卫。依赖 git；在 CI 中通过 PR_BASE 指定基线分支。
+# PR size and out-of-scope guard. Requires git; in CI the base branch is given via PR_BASE.
 set -euo pipefail
 
 BASE="${PR_BASE:-origin/main}"
@@ -11,49 +11,49 @@ FAIL=0
 if git rev-parse --verify "$BASE" >/dev/null 2>&1; then
   RANGE="$BASE...HEAD"
 else
-  echo "⚠️  基线 $BASE 不存在，退回比较工作区"
+  echo "⚠️  base $BASE does not exist, falling back to comparing the working tree"
   RANGE="HEAD"
 fi
 
 ADDED=$(git diff --numstat "$RANGE" -- . | awk '{a += $1} END {print a + 0}')
 FILES=$(git diff --name-only "$RANGE" -- . | wc -l | tr -d ' ')
 
-echo "== 规模：+$ADDED 行 / $FILES 个文件 =="
+echo "== size: +$ADDED lines / $FILES files =="
 if [ "$ADDED" -gt "$MAX_LINES" ]; then
-  echo "❌ 新增 $ADDED 行，超过上限 $MAX_LINES"
+  echo "❌ $ADDED added lines exceeds the limit $MAX_LINES"
   FAIL=1
 fi
 if [ "$FILES" -gt "$MAX_FILES" ]; then
-  echo "❌ 改动 $FILES 个文件，超过上限 $MAX_FILES"
+  echo "❌ $FILES changed files exceeds the limit $MAX_FILES"
   FAIL=1
 fi
 
-echo "== 越界改动 =="
+echo "== out-of-scope changes =="
 while IFS= read -r f; do
   [ -z "$f" ] && continue
   case "$f" in
     AppliedAnalysis/*) ;;
     AppliedAnalysis.lean) ;;
     *)
-      echo "❌ AI 不得修改: $f"
+      echo "❌ AI must not modify: $f"
       FAIL=1
       ;;
   esac
 done < <(git diff --name-only --diff-filter=ACMR "$RANGE" -- .)
 
-echo "== 新文件行数 =="
+echo "== new file line counts =="
 while IFS= read -r f; do
   [ -z "$f" ] && continue
   [ -f "$f" ] || continue
   n=$(wc -l < "$f")
   if [ "$n" -gt "$MAX_NEW_FILE_LINES" ]; then
-    echo "❌ $f 有 $n 行，超过新文件上限 $MAX_NEW_FILE_LINES"
+    echo "❌ $f has $n lines, exceeding the new-file limit $MAX_NEW_FILE_LINES"
     FAIL=1
   fi
 done < <(git diff --name-only --diff-filter=A "$RANGE" -- .)
 
 if [ "$FAIL" -ne 0 ]; then
-  echo "❌ 规模守卫未通过"
+  echo "❌ size guard failed"
   exit 1
 fi
-echo "✅ 规模守卫通过"
+echo "✅ size guard passed"

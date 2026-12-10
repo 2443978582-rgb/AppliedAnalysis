@@ -16,9 +16,9 @@ namespace AppliedAnalysis.Laplace
 open MeasureTheory Filter Set
 open scoped Asymptotics Topology Interval
 
-/-! ## B5 边界点二阶渐近 -/
+/-! ## B5 Second-order asymptotic at a boundary point -/
 
-/-- 指数衰减估计：`e^{-aλ} ≤ 4/(a²λ)`（`a > 0`，`λ ≥ 1`）。 -/
+/-- Exponential decay estimate: `e^{-aλ} ≤ 4/(a²λ)` (`a > 0`, `λ ≥ 1`). -/
 private lemma exp_neg_mul_le {a : ℝ} (ha : 0 < a) {lam : ℝ} (hlam1 : 1 ≤ lam) :
     Real.exp (-(lam * a)) ≤ 4 / (a ^ 2 * lam) := by
   have hlam : 0 < lam := lt_of_lt_of_le zero_lt_one hlam1
@@ -31,7 +31,7 @@ private lemma exp_neg_mul_le {a : ℝ} (ha : 0 < a) {lam : ℝ} (hlam1 : 1 ≤ l
     (show (0 : ℝ) ≤ Real.exp (-(lam * a)) * a ^ 2 by positivity)
   nlinarith [hmono, hsq]
 
-/-- 指数衰减估计：`λ e^{-aλ} ≤ 4/(a²λ)`（`a > 0`，`λ > 0`）。 -/
+/-- Exponential decay estimate: `λ e^{-aλ} ≤ 4/(a²λ)` (`a > 0`, `λ > 0`). -/
 private lemma mul_exp_neg_le {a : ℝ} (ha : 0 < a) {lam : ℝ} (hlam : 0 < lam) :
     lam * Real.exp (-(lam * a)) ≤ 4 / (a ^ 2 * lam) := by
   have hsq := sq_mul_exp_neg_le ha hlam
@@ -42,7 +42,7 @@ private lemma mul_exp_neg_le {a : ℝ} (ha : 0 < a) {lam : ℝ} (hlam : 0 < lam)
         = lam ^ 2 * Real.exp (-(lam * a)) * a ^ 2 by ring]
   exact hsq
 
-/-- 三阶指数衰减估计：`λ³ e^{-aλ} ≤ 27/a³`（`a > 0`，`λ ≥ 1`）。 -/
+/-- Cubic exponential decay estimate: `λ³ e^{-aλ} ≤ 27/a³` (`a > 0`, `λ ≥ 1`). -/
 private lemma pow3_mul_exp_neg_le {a : ℝ} (ha : 0 < a) {lam : ℝ} (hlam1 : 1 ≤ lam) :
     lam ^ 3 * Real.exp (-(a * lam)) ≤ 27 / a ^ 3 := by
   have hlam0 : 0 ≤ lam := by linarith
@@ -84,7 +84,7 @@ private lemma pow3_mul_exp_neg_le {a : ℝ} (ha : 0 < a) {lam : ℝ} (hlam1 : 1 
       _ ≤ 27 / a ^ 3 * 1 := mul_le_mul_of_nonneg_left h4 (by positivity)
       _ = 27 / a ^ 3 := by ring
 
-/-- 四数和的三角不等式。 -/
+/-- Triangle inequality for a sum of four terms. -/
 private lemma norm_four_le (a b c d : ℝ) :
     ‖a + b + c + d‖ ≤ ‖a‖ + ‖b‖ + ‖c‖ + ‖d‖ := by
   have h1 := norm_add_le (a + b + c) d
@@ -92,9 +92,9 @@ private lemma norm_four_le (a b c d : ℝ) :
   have h3 := norm_add_le a b
   linarith
 
-/-! ## B5 第二次分部积分恒等式 -/
+/-! ## B5 Second integration-by-parts identity -/
 
-/-- 第二次分部积分恒等式：仅需区间上的连续性与内点可微性（避免对全局商的导数作要求）。 -/
+/-- Second integration-by-parts identity: only continuity on the interval and differentiability at interior points are required (avoiding any requirement on the derivative of the global quotient). -/
 private lemma boundary_ibp2 {f r : ℝ → ℝ} {s δ lam : ℝ}
     (hfd : Differentiable ℝ f)
     (hf_cont : Continuous f) (hderiv_cont : Continuous (deriv f))
@@ -150,9 +150,9 @@ private lemma boundary_ibp2 {f r : ℝ → ℝ} {s δ lam : ℝ}
   rw [hqv'] at hparts
   linarith [hparts]
 
-/-! ## B5 第二项误差估计 -/
+/-! ## B5 Error estimate for the second term -/
 
-/-- 第二项误差估计：`λ²∫_s^{s+1} g e^{-λf} - (λ q_s + r_s) e^{-λ f s} = O(e^{-λ f s}/λ)`。 -/
+/-- Error estimate for the second term: `λ²∫_s^{s+1} g e^{-λf} - (λ q_s + r_s) e^{-λ f s} = O(e^{-λ f s}/λ)`. -/
 private lemma laplace_second_bound {f g r : ℝ → ℝ} {s δ c a m Mg Mq Mr Mr' K : ℝ}
     (hf_cont : Continuous f) (hg_cont : Continuous g)
     (hc : 0 < c) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
@@ -192,7 +192,7 @@ private lemma laplace_second_bound {f g r : ℝ → ℝ} {s δ c a m Mg Mq Mr Mr
   have ha_pos : 0 < a := by rw [ha]; positivity
   have hMq0 : 0 ≤ Mq := le_trans (norm_nonneg _) (hMq s ⟨le_refl s, by linarith⟩)
   have hMg0 : 0 ≤ Mg := le_trans (norm_nonneg _) (hMg s ⟨le_refl s, by linarith⟩)
-  -- 代数恒等式
+  -- Algebraic identity
   have hS_eq : lam ^ 2 * (∫ t in s..(s + 1), g t * Real.exp (-(lam * f t)))
       - (lam * (g s / deriv f s) + r s) * Real.exp (-(lam * f s))
       = -(lam * (g (s + δ) / deriv f (s + δ)) * Real.exp (-(lam * f (s + δ))))
@@ -221,7 +221,7 @@ private lemma laplace_second_bound {f g r : ℝ → ℝ} {s δ c a m Mg Mq Mr Mr
                     * Real.exp (-(lam * f t))) := by ring
     rw [hsplit lam hlam, mul_add, hA, h2]
     ring
-  -- 指数积分的线性下界估计
+  -- Linear lower bound for the exponential integral
   have h_int_exp : (∫ t in s..(s + δ), Real.exp (-(lam * f t)))
       ≤ Real.exp (-(lam * f s)) / (lam * (c / 2)) := by
     have hcont1 : Continuous (fun t : ℝ => Real.exp (-(lam * f t))) := by fun_prop
@@ -252,7 +252,7 @@ private lemma laplace_second_bound {f g r : ℝ → ℝ} {s δ c a m Mg Mq Mr Mr
           have hk : 0 < lam * (c / 2) := by positivity
           exact integral_exp_neg_mul_sub_le hk (by linarith : s ≤ s + δ)
       _ = Real.exp (-(lam * f s)) / (lam * (c / 2)) := by ring
-  -- 第一项
+  -- First term
   have hT1 : ‖-(lam * (g (s + δ) / deriv f (s + δ)) * Real.exp (-(lam * f (s + δ))))‖
       ≤ (4 * Mq / a ^ 2) / lam * Real.exp (-(lam * f s)) := by
     rw [norm_neg]
@@ -281,7 +281,7 @@ private lemma laplace_second_bound {f g r : ℝ → ℝ} {s δ c a m Mg Mq Mr Mr
           exact mul_nonneg hMq0 (Real.exp_pos _).le
       _ = (4 * Mq / a ^ 2) / lam * Real.exp (-(lam * f s)) := by
           field_simp [ha_pos.ne', hlam.ne']
-  -- 第二项
+  -- Second term
   have hT2 : ‖-(r (s + δ) * Real.exp (-(lam * f (s + δ))))‖
       ≤ (4 * Mr / a ^ 2) / lam * Real.exp (-(lam * f s)) := by
     rw [norm_neg]
@@ -306,7 +306,7 @@ private lemma laplace_second_bound {f g r : ℝ → ℝ} {s δ c a m Mg Mq Mr Mr
             (mul_nonneg (le_trans (norm_nonneg _) hr_bound) (Real.exp_pos _).le)
       _ = (4 * Mr / a ^ 2) / lam * Real.exp (-(lam * f s)) := by
           field_simp [ha_pos.ne', hlam.ne']
-  -- 第三项
+  -- Third term
   have hT3 : ‖∫ t in s..(s + δ), deriv r t * Real.exp (-(lam * f t))‖
       ≤ (Mr' / (c / 2)) / lam * Real.exp (-(lam * f s)) := by
     have hdrI : ContinuousOn (deriv r) (uIcc s (s + δ)) := by
@@ -335,7 +335,7 @@ private lemma laplace_second_bound {f g r : ℝ → ℝ} {s δ c a m Mg Mq Mr Mr
             (le_trans (norm_nonneg _) (hMr' s ⟨le_refl s, by linarith⟩))
       _ = (Mr' / (c / 2)) / lam * Real.exp (-(lam * f s)) := by
           field_simp [hlam.ne']
-  -- 尾部的指数积分估计
+  -- Exponential integral estimate on the tail
   have h_int_tail : (∫ t in (s + δ)..(s + 1), Real.exp (-(lam * f t)))
       ≤ Real.exp (-(lam * (f s + m))) := by
     have hcont1 : Continuous (fun t : ℝ => Real.exp (-(lam * f t))) := by fun_prop
@@ -368,7 +368,7 @@ private lemma laplace_second_bound {f g r : ℝ → ℝ} {s δ c a m Mg Mq Mr Mr
       have h := mul_le_mul_of_nonneg_right hcube (show (0 : ℝ) ≤ m ^ 3 by positivity)
       rwa [div_mul_cancel₀ _ (by positivity : (m : ℝ) ^ 3 ≠ 0)] at h
     exact h3
-  -- 第四项
+  -- Fourth term
   have hT4 : ‖lam ^ 2 * (∫ t in (s + δ)..(s + 1), g t * Real.exp (-(lam * f t)))‖
       ≤ (27 * Mg / m ^ 3) / lam * Real.exp (-(lam * f s)) := by
     have hnorm : ‖lam ^ 2 * (∫ t in (s + δ)..(s + 1), g t * Real.exp (-(lam * f t)))‖
@@ -425,9 +425,9 @@ private lemma laplace_second_bound {f g r : ℝ → ℝ} {s δ c a m Mg Mq Mr Mr
         rw [hK]
         ring_nf
 
-/-! ## B5 主定理 -/
+/-! ## B5 Main theorem -/
 
-/-- **B5**：边界点 Laplace 二阶渐近，`λ²` 修正项，相对误差是 `O(1/λ²)`。 -/
+/-- **B5**: second-order endpoint Laplace asymptotic with the `λ²` correction term; the relative error is `O(1/λ²)`. -/
 theorem laplace_leading_boundary_second_order {f g : ℝ → ℝ} {s : ℝ}
     (hf : ContDiff ℝ 3 f)
     (hmin : ∀ t ∈ Set.Ioc s (s + 1), f s < f t)
@@ -443,7 +443,7 @@ theorem laplace_leading_boundary_second_order {f g : ℝ → ℝ} {s : ℝ}
   classical
   set c : ℝ := deriv f s with hc_def
   have hc : 0 < c := by rw [hc_def]; exact hf'
-  -- 连续性
+  -- Continuity
   have hf_cont : Continuous f := hf.continuous
   have hderiv_cont : Continuous (deriv f) := by
     have h := hf.continuous_iteratedDeriv 1 (by norm_num)
@@ -460,7 +460,7 @@ theorem laplace_leading_boundary_second_order {f g : ℝ → ℝ} {s : ℝ}
     have h := hg'.continuous_iteratedDeriv 1 (by norm_num)
     simpa only [iteratedDeriv_one] using h
   have hg_cont : Continuous g := hg'.continuous
-  -- 邻域上 deriv f > c/2
+  -- `deriv f > c/2` on a neighbourhood
   have hopen : IsOpen {y : ℝ | c / 2 < deriv f y} := isOpen_lt continuous_const hderiv_cont
   have hmem : s ∈ {y : ℝ | c / 2 < deriv f y} := by
     show c / 2 < deriv f s
@@ -479,7 +479,7 @@ theorem laplace_leading_boundary_second_order {f g : ℝ → ℝ} {s : ℝ}
     have h1 : δ ≤ D := by rw [hδ_def]; linarith
     have h2 : D ≤ 1 := min_le_right _ _
     linarith
-  -- 区间 [s, s+δ] 上 deriv f > c/2
+  -- `deriv f > c/2` on the interval `[s, s+δ]`
   have hf'_gt : ∀ t, s ≤ t → t ≤ s + δ → c / 2 < deriv f t := by
     intro t h1 h2
     have habs : |t - s| < δ₁ := by
@@ -490,7 +490,7 @@ theorem laplace_leading_boundary_second_order {f g : ℝ → ℝ} {s : ℝ}
     intro t h1 h2
     have := hf'_gt t h1 h2
     linarith
-  -- 线性下界
+  -- Linear lower bound
   have hdiff_f : Differentiable ℝ f := hf.differentiable (by norm_num)
   have hlinear : ∀ t, s ≤ t → t ≤ s + δ → c / 2 * (t - s) ≤ f t - f s := by
     intro t hst hts
@@ -511,7 +511,7 @@ theorem laplace_leading_boundary_second_order {f g : ℝ → ℝ} {s : ℝ}
       ring
     rw [hFTC, hconst] at hmono
     linarith
-  -- 尾部下界
+  -- Lower bound on the tail
   have htail : ∃ m > 0, ∀ t ∈ Set.Icc (s + δ) (s + 1), m ≤ f t - f s := by
     obtain ⟨x0, hx0, hmin0⟩ :=
       isCompact_Icc.exists_isMinOn (show (Set.Icc (s + δ) (s + 1)).Nonempty from
@@ -522,10 +522,10 @@ theorem laplace_leading_boundary_second_order {f g : ℝ → ℝ} {s : ℝ}
     have := hmin x0 hx0Ioc
     linarith
   obtain ⟨m, hm, htail'⟩ := htail
-  -- g 的界
+  -- Bound for g
   have hg_contOn : ContinuousOn g (Set.Icc s (s + 1)) := hg_cont.continuousOn
   obtain ⟨Mg, hMg⟩ := isCompact_Icc.exists_bound_of_continuousOn hg_contOn
-  -- q = g / f' 及其导数 q'
+  -- q = g / f' and its derivative q'
   set q : ℝ → ℝ := fun t => g t / deriv f t with hq_def
   set q' : ℝ → ℝ :=
     fun t => (deriv g t * deriv f t - g t * deriv (deriv f) t) / (deriv f t) ^ 2 with hq'_def
@@ -541,7 +541,7 @@ theorem laplace_leading_boundary_second_order {f g : ℝ → ℝ} {s : ℝ}
     · intro x hx
       exact pow_ne_zero 2 (hf'_pos x hx.1 hx.2).ne'
   obtain ⟨Mq, hMq⟩ := isCompact_Icc.exists_bound_of_continuousOn hq_contOn
-  -- r = q' / f'，开邻域上用 ContDiffOn 保证可导性
+  -- r = q' / f'; `ContDiffOn` on an open neighbourhood guarantees differentiability
   set r : ℝ → ℝ := fun t => q' t / deriv f t with hr_def
   set U : Set ℝ := {y : ℝ | c / 2 < deriv f y} with hU_def
   have hU_open : IsOpen U := by
@@ -575,13 +575,13 @@ theorem laplace_leading_boundary_second_order {f g : ℝ → ℝ} {s : ℝ}
     exact (hcd_r_U.contDiffAt (hU_open.mem_nhds hxU)).differentiableAt (by norm_num)
   obtain ⟨Mr, hMr⟩ := isCompact_Icc.exists_bound_of_continuousOn hr_cont
   obtain ⟨Mr', hMr'⟩ := isCompact_Icc.exists_bound_of_continuousOn hdr_cont
-  -- 区间上 r * f' = q'
+  -- `r * f' = q'` on the interval
   have hrq : ∀ t, s ≤ t → t ≤ s + δ → r t * deriv f t = q' t := by
     intro t h1 h2
     have hne_t : deriv f t ≠ 0 := (hf'_pos t h1 h2).ne'
     simp only [hr_def, hq'_def]
     field_simp
-  -- 第一次分部积分
+  -- First integration by parts
   have hIBP1 : ∀ lam : ℝ, 0 < lam →
       lam * (∫ t in s..(s + δ), g t * Real.exp (-(lam * f t)))
         = (g s / deriv f s) * Real.exp (-(lam * f s))
@@ -593,7 +593,7 @@ theorem laplace_leading_boundary_second_order {f g : ℝ → ℝ} {s : ℝ}
     exact boundary_ibp (f := f) (g := g) (s := s) (δ := δ) (lam := lam)
       hdiff_f hdiff_deriv (hg'.differentiable (by norm_num)) hf_cont hderiv_cont
       hq'_contOn hf'_pos (by linarith) hlam
-  -- 第二次分部积分
+  -- Second integration by parts
   have hIBP2 : ∀ lam : ℝ, 0 < lam →
       lam * (∫ t in s..(s + δ),
               ((deriv g t * deriv f t - g t * deriv (deriv f) t) / (deriv f t) ^ 2)
@@ -617,7 +617,7 @@ theorem laplace_leading_boundary_second_order {f g : ℝ → ℝ} {s : ℝ}
       rw [hrq t ht.1 ht.2]
     rw [hcongr] at h0
     exact h0
-  -- 可加性拆分
+  -- Additivity splitting
   have hsplit : ∀ lam : ℝ, 0 < lam →
       (∫ t in s..(s + 1), g t * Real.exp (-(lam * f t)))
         = (∫ t in s..(s + δ), g t * Real.exp (-(lam * f t)))
@@ -627,7 +627,7 @@ theorem laplace_leading_boundary_second_order {f g : ℝ → ℝ} {s : ℝ}
     exact (intervalIntegral.integral_add_adjacent_intervals
       (hcont.intervalIntegrable s (s + δ))
       (hcont.intervalIntegrable (s + δ) (s + 1))).symm
-  -- 常数
+  -- Constants
   set a : ℝ := c / 2 * δ with ha_def
   set K : ℝ := 4 * Mq / a ^ 2 + 4 * Mr / a ^ 2 + Mr' / (c / 2) + 27 * Mg / m ^ 3 with hK_def
   have hK0 : 0 ≤ K := by
@@ -652,7 +652,7 @@ theorem laplace_leading_boundary_second_order {f g : ℝ → ℝ} {s : ℝ}
       (a := a) (m := m) (Mg := Mg) (Mq := Mq) (Mr := Mr) (Mr' := Mr') (K := K)
       hf_cont hg_cont hc hδ hδ_le_one hlinear hm htail'
       hMg hMq hMr hMr' hdr_cont ha_def hK_def hIBP1 hIBP2 hsplit
-  -- 组装最终的 IsBigO
+  -- Assemble the final `IsBigO`
   have hqpos : 0 < g s / deriv f s := div_pos hg hf'
   set L : ℝ := max 1 (2 * |r s| / (g s / deriv f s) + 1) with hL_def
   refine Asymptotics.IsBigO.of_bound (2 * K / (g s / deriv f s)) ?_
@@ -672,7 +672,7 @@ theorem laplace_leading_boundary_second_order {f g : ℝ → ℝ} {s : ℝ}
       rw [show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one]
     rw [h2]
     field_simp [hf'.ne']
-  -- 分母下界
+  -- Lower bound for the denominator
   have h_abs : |r s| ≤ (g s / deriv f s) / 2 * lam := by
     have h1 : 2 * |r s| / (g s / deriv f s) ≤ lam := by linarith [hL2]
     have h2 : 2 * |r s| ≤ lam * (g s / deriv f s) := (div_le_iff₀ hqpos).mp h1

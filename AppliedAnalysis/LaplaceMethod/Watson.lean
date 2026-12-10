@@ -11,8 +11,8 @@ namespace AppliedAnalysis.Laplace
 open MeasureTheory Filter
 open scoped Asymptotics Topology
 
-/-- Watson 引理（一阶）：若 `g → a`（`a ≠ 0`）且偏差被 `K * t` 全局控制，
-则 `∫₀^∞ e^{-λt} g(t) dt ~ a / λ`。 -/
+/-- Watson's lemma (first order): if `g → a` (`a ≠ 0`) and the deviation is globally
+controlled by `K * t`, then `∫₀^∞ e^{-λt} g(t) dt ~ a / λ`. -/
 theorem watson_first_order {g : ℝ → ℝ} {a K : ℝ}
     (ha : a ≠ 0)
     (hgmeas : AEStronglyMeasurable g (volume.restrict (Set.Ioi (0 : ℝ))))
@@ -21,10 +21,10 @@ theorem watson_first_order {g : ℝ → ℝ} {a K : ℝ}
     (fun lam : ℝ => ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * g t)
       ~[atTop] (fun lam : ℝ => a / lam) := by
   classical
-  -- 规格同时给出局部 Landau 形式 `hg` 与更强的全局线性界 `hglobal`；
-  -- 证明只用后者，显式引用 `hg` 以保持签名完整。
+  -- The specification provides both the local Landau form `hg` and the stronger global
+  -- linear bound `hglobal`; the proof uses only the latter and cites `hg` to keep the signature intact.
   have _ : (fun t : ℝ => g t - a) =O[𝓝[>] (0 : ℝ)] (fun t : ℝ => t) := hg
-  -- 取非负常数，便于后续用 `IsBigO.of_bound`
+  -- Take a nonnegative constant to apply `IsBigO.of_bound` later
   set K' : ℝ := max K 0 with hK'
   have hK'0 : 0 ≤ K' := le_max_right K 0
   have hKK' : K ≤ K' := le_max_left K 0
@@ -34,17 +34,17 @@ theorem watson_first_order {g : ℝ → ℝ} {a K : ℝ}
   have hga : AEStronglyMeasurable (fun t : ℝ => g t - a)
       (volume.restrict (Set.Ioi (0 : ℝ))) :=
     hgmeas.sub aestronglyMeasurable_const
-  -- 余项
+  -- Remainder
   set R : ℝ → ℝ :=
     fun lam => ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * (g t - a) with hR
-  -- 基本积分 `∫₀^∞ e^{-λt} = 1/λ`
+  -- Basic integral `∫₀^∞ e^{-λt} = 1/λ`
   have hbase : ∀ lam : ℝ, 0 < lam →
       ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) = 1 / lam := by
     intro lam hlam
     have h := Real.integral_rpow_mul_exp_neg_mul_Ioi (a := 1) (r := lam) zero_lt_one hlam
     rw [Real.Gamma_one, mul_one, Real.rpow_one] at h
     simpa using h
-  -- 一阶矩 `∫₀^∞ t e^{-λt} = 1/λ²`
+  -- First moment `∫₀^∞ t e^{-λt} = 1/λ²`
   have htexp : ∀ lam : ℝ, 0 < lam →
       ∫ t in Set.Ioi (0 : ℝ), t * Real.exp (-(lam * t)) = 1 / lam ^ 2 := by
     intro lam hlam
@@ -56,7 +56,7 @@ theorem watson_first_order {g : ℝ → ℝ} {a K : ℝ}
       rw [Real.rpow_two, div_pow, one_pow]
     rw [hexp1, htwo] at h
     simpa using h
-  -- 支配函数可积
+  -- The dominating function is integrable
   have hdom : ∀ lam : ℝ, 0 < lam →
       IntegrableOn (fun t : ℝ => t * Real.exp (-(lam * t))) (Set.Ioi (0 : ℝ)) := by
     intro lam hlam
@@ -70,7 +70,7 @@ theorem watson_first_order {g : ℝ → ℝ} {a K : ℝ}
       (by norm_num : (-1 : ℝ) < 0) one_pos hlam
     refine h.congr_fun (fun t _ => ?_) measurableSet_Ioi
     simp only [Real.rpow_one, Real.rpow_zero, one_mul, neg_mul]
-  -- 余项可积，且由一阶矩控制
+  -- The remainder is integrable and controlled by the first moment
   have hIntR : ∀ lam : ℝ, 0 < lam →
       IntegrableOn (fun t : ℝ => Real.exp (-(lam * t)) * (g t - a)) (Set.Ioi (0 : ℝ)) := by
     intro lam hlam
@@ -110,7 +110,7 @@ theorem watson_first_order {g : ℝ → ℝ} {a K : ℝ}
     intro lam hlam
     rw [integral_mul_const, hbase lam hlam]
     ring
-  -- 余项的一阶矩界
+  -- First-moment bound for the remainder
   have hRbound : ∀ lam : ℝ, 0 < lam → ‖R lam‖ ≤ K' / lam ^ 2 := by
     intro lam hlam
     have hIntnorm : IntegrableOn
@@ -138,7 +138,7 @@ theorem watson_first_order {g : ℝ → ℝ} {a K : ℝ}
           rw [integral_const_mul]
       _ = K' * (1 / lam ^ 2) := by rw [htexp lam hlam]
       _ = K' / lam ^ 2 := by ring
-  -- 余项 = O(1/λ²)
+  -- The remainder is O(1/λ²)
   have hRbig : R =O[atTop] (fun lam : ℝ => (1 : ℝ) / lam ^ 2) := by
     refine Asymptotics.IsBigO.of_bound K' ?_
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with lam hlam
@@ -165,7 +165,7 @@ theorem watson_first_order {g : ℝ → ℝ} {a K : ℝ}
         have hlam0 : lam ≠ 0 := hlam.ne'
         field_simp [hlam0, ha]
       exact Filter.Tendsto.congr' heq hlim
-  -- 组装
+  -- Assembly
   have hsub_big : (fun lam : ℝ =>
         (∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * g t) - a / lam)
       =O[atTop] (fun lam : ℝ => (1 : ℝ) / lam ^ 2) := by
@@ -199,8 +199,8 @@ theorem watson_first_order {g : ℝ → ℝ} {a K : ℝ}
     hsub_big.trans_isLittleO hsmall
   exact hsub
 
-/-- Watson 引理（二阶）：若 `g → a + b t`（`a ≠ 0`）且偏差被 `K * t ^ 2` 全局控制，
-则 `∫₀^∞ e^{-λt} g(t) dt ~ a / λ + b / λ ^ 2`。 -/
+/-- Watson's lemma (second order): if `g → a + b t` (`a ≠ 0`) and the deviation is
+globally controlled by `K * t ^ 2`, then `∫₀^∞ e^{-λt} g(t) dt ~ a / λ + b / λ ^ 2`. -/
 theorem watson_second_order {g : ℝ → ℝ} {a b K : ℝ}
     (ha : a ≠ 0)
     (hgmeas : AEStronglyMeasurable g (volume.restrict (Set.Ioi (0 : ℝ))))
@@ -209,8 +209,8 @@ theorem watson_second_order {g : ℝ → ℝ} {a b K : ℝ}
     (fun lam : ℝ => ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * g t)
       ~[atTop] (fun lam : ℝ => a / lam + b / lam ^ 2) := by
   classical
-  -- 规格同时给出局部 Landau 形式 `hlocal` 与更强的全局二次界 `hglobal`；
-  -- 证明只用后者，显式引用 `hlocal` 以保持签名完整。
+  -- The specification provides both the local Landau form `hlocal` and the stronger global
+  -- quadratic bound `hglobal`; the proof uses only the latter and cites `hlocal` to keep the signature intact.
   have _ : (fun t : ℝ => g t - (a + b * t)) =O[𝓝[>] (0 : ℝ)] (fun t : ℝ => t ^ 2) := hlocal
   set K' : ℝ := max K 0 with hK'
   have hK'0 : 0 ≤ K' := le_max_right K 0
@@ -222,14 +222,14 @@ theorem watson_second_order {g : ℝ → ℝ} {a b K : ℝ}
   have hga : AEStronglyMeasurable (fun t : ℝ => g t - (a + b * t))
       (volume.restrict (Set.Ioi (0 : ℝ))) :=
     hgmeas.sub hab.aestronglyMeasurable
-  -- 基本积分 `∫₀^∞ e^{-λt} = 1/λ`
+  -- Basic integral `∫₀^∞ e^{-λt} = 1/λ`
   have hbase : ∀ lam : ℝ, 0 < lam →
       ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) = 1 / lam := by
     intro lam hlam
     have h := Real.integral_rpow_mul_exp_neg_mul_Ioi (a := 1) (r := lam) zero_lt_one hlam
     rw [Real.Gamma_one, mul_one, Real.rpow_one] at h
     simpa using h
-  -- 一阶矩 `∫₀^∞ t e^{-λt} = 1/λ²`
+  -- First moment `∫₀^∞ t e^{-λt} = 1/λ²`
   have htexp : ∀ lam : ℝ, 0 < lam →
       ∫ t in Set.Ioi (0 : ℝ), t * Real.exp (-(lam * t)) = 1 / lam ^ 2 := by
     intro lam hlam
@@ -241,7 +241,7 @@ theorem watson_second_order {g : ℝ → ℝ} {a b K : ℝ}
       rw [Real.rpow_two, div_pow, one_pow]
     rw [hexp1, htwo] at h
     simpa using h
-  -- 二阶矩 `∫₀^∞ t² e^{-λt} = 2/λ³`
+  -- Second moment `∫₀^∞ t² e^{-λt} = 2/λ³`
   have ht2exp : ∀ lam : ℝ, 0 < lam →
       ∫ t in Set.Ioi (0 : ℝ), t ^ 2 * Real.exp (-(lam * t)) = 2 / lam ^ 3 := by
     intro lam hlam
@@ -257,7 +257,7 @@ theorem watson_second_order {g : ℝ → ℝ} {a b K : ℝ}
     have hrhs : 1 / lam ^ 3 * 2 = 2 / lam ^ 3 := by ring
     rw [hrhs] at h
     simpa [Real.rpow_natCast] using h
-  -- 支配函数可积
+  -- The dominating function is integrable
   have hdom : ∀ lam : ℝ, 0 < lam →
       IntegrableOn (fun t : ℝ => t * Real.exp (-(lam * t))) (Set.Ioi (0 : ℝ)) := by
     intro lam hlam
@@ -277,7 +277,7 @@ theorem watson_second_order {g : ℝ → ℝ} {a b K : ℝ}
     have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := 2) (b := lam)
       (by norm_num : (-1 : ℝ) < 2) one_pos hlam
     simpa only [Real.rpow_one, Real.rpow_two, neg_mul, pow_two] using h
-  -- 余项
+  -- Remainder
   set R : ℝ → ℝ :=
     fun lam => ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * (g t - (a + b * t)) with hR
   have hIntR : ∀ lam : ℝ, 0 < lam →
@@ -350,7 +350,7 @@ theorem watson_second_order {g : ℝ → ℝ} {a b K : ℝ}
           ring
       _ = a * (1 / lam) + b * (1 / lam ^ 2) := by rw [hbase lam hlam, htexp lam hlam]
       _ = a / lam + b / lam ^ 2 := by ring
-  -- 余项的二阶矩界
+  -- Second-moment bound for the remainder
   have hRbound : ∀ lam : ℝ, 0 < lam → ‖R lam‖ ≤ K' * (2 / lam ^ 3) := by
     intro lam hlam
     have hIntnorm : IntegrableOn
@@ -378,7 +378,7 @@ theorem watson_second_order {g : ℝ → ℝ} {a b K : ℝ}
       _ = K' * ∫ t in Set.Ioi (0 : ℝ), t ^ 2 * Real.exp (-(lam * t)) := by
           rw [integral_const_mul]
       _ = K' * (2 / lam ^ 3) := by rw [ht2exp lam hlam]
-  -- 余项 = O(1/λ³)
+  -- The remainder is O(1/λ³)
   have hRbig : R =O[atTop] (fun lam : ℝ => (1 : ℝ) / lam ^ 3) := by
     refine Asymptotics.IsBigO.of_bound (2 * K') ?_
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with lam hlam
@@ -391,7 +391,7 @@ theorem watson_second_order {g : ℝ → ℝ} {a b K : ℝ}
   have hsmall : (fun lam : ℝ => (1 : ℝ) / lam ^ 3) =o[atTop]
       (fun lam : ℝ => a / lam + b / lam ^ 2) := by
     refine (Asymptotics.isLittleO_iff_tendsto' ?_).mpr ?_
-    · -- 分母最终非零
+    · -- The denominator is eventually nonzero
       filter_upwards [eventually_gt_atTop (|b / a| + 1)] with x hx hzero
       have hx0 : x ≠ 0 := by linarith [abs_nonneg (b / a)]
       have hmul : a * x + b = 0 := by
@@ -406,7 +406,7 @@ theorem watson_second_order {g : ℝ → ℝ} {a b K : ℝ}
       rw [hxabs, habs] at hx
       exfalso
       linarith
-    · -- 比值趋于 0
+    · -- The ratio tends to 0
       have h1 : Tendsto (fun lam : ℝ => (1 / a) * (lam⁻¹) ^ 2) atTop (𝓝 0) := by
         have hinv : Tendsto (fun lam : ℝ => (lam⁻¹) ^ 2) atTop (𝓝 0) := by
           simpa using (tendsto_inv_atTop_zero (𝕜 := ℝ)).pow 2
@@ -439,7 +439,7 @@ theorem watson_second_order {g : ℝ → ℝ} {a b K : ℝ}
           linarith
         field_simp [hlam0, ha, hne]
       exact Filter.Tendsto.congr' heq hlim
-  -- 组装
+  -- Assembly
   have hsub_big : (fun lam : ℝ =>
         (∫ t in Set.Ioi (0 : ℝ), Real.exp (-(lam * t)) * g t) - (a / lam + b / lam ^ 2))
       =O[atTop] (fun lam : ℝ => (1 : ℝ) / lam ^ 3) := by

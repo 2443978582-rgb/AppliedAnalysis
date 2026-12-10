@@ -1,10 +1,10 @@
 /-
 # AppliedAnalysis
 
-应用分析的形式化库（Tau Ceti 式 AI 协作工作流的最小闭环）。
-当前唯一 roadmap：Laplace 方法与渐近展开。
+A formalization library for applied analysis (a minimal closed loop of the Tau Ceti-style AI collaborative workflow).
+The current sole roadmap: the Laplace method and asymptotic expansions.
 
-本文件是库根文件。随 roadmap 模块被实现，在此添加对应 `import`。
+This file is the library root. As roadmap modules are implemented, add the corresponding `import` statements here.
 -/
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import AppliedAnalysis.LaplaceMethod.Defs
